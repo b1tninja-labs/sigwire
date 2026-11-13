@@ -1,0 +1,24 @@
+sigwire
+Copyright 2026 Justin Capella
+
+This product includes software developed as part of an RFC-anchored protocol SDK portfolio.
+Specification text referenced by this project is the work of its authors and is cited by
+document number or by source URL; no normative text is redistributed here beyond short identifiers.
+
+Test fixtures under tests/fixtures/ are small public key and signature files copied from the
+upstream projects named, with URL, date and licence, in tests/fixtures/SOURCES.md.
+
+The sigwire.verify subpackage and its tests were written as the standalone project sigprim
+(Copyright 2026 Justin Capella, Apache License 2.0) and merged here; the following
+attributions came with it.
+
+Test vectors under tests/verify/vectors/rfc8032_ed25519.json, tests/verify/vectors/rfc8032_ed448.json
+and tests/verify/vectors/rfc6979_a2.json are extracted from RFC 8032 section 7 and RFC 6979
+appendix A.2, Copyright (c) the IETF Trust and the persons identified as the document authors.
+
+This product includes test vectors from Project Wycheproof
+(https://github.com/C2SP/wycheproof, commit 65ca494727a52944c204441c860b039e6786b99b),
+licensed under the Apache License, Version 2.0; a copy of that license is in
+tests/verify/vectors/wycheproof/LICENSE. The vendored files are modified only by removing the PEM,
+DER and JWK duplicates of each public key; each file records its source URL and the SHA-256 of
+the original.

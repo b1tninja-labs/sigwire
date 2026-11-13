@@ -1,0 +1,351 @@
+{
+ "source": "RFC 6979 appendix A.2",
+ "url": "https://www.rfc-editor.org/rfc/rfc6979.html#appendix-A.2",
+ "extracted_from": "rfclibrary mirror rfc6979.txt sha256 456e8f17558fdbd206f968b96fc6f1b4a71ea331ab30ad17f711ab3adaa7d701",
+ "dsa": [
+  {
+   "section": "A.2.1",
+   "p": "86f5ca03dcfeb225063ff830a0c769b9dd9d6153ad91d7ce27f787c43278b447e6533b86b18bed6e8a48b784a14c252c5be0dbf60b86d6385bd2f12fb763ed8873abfd3f5ba2e0a8c0a59082eac056935e529daf7c610467899c77adedfc846c881870b7b19b2b58f9be0521a17002e3bdd6b86685ee90b3d9a1b02b782b1779",
+   "q": "996f967f6c8e388d9e28d01e205fba957a5698b1",
+   "g": "07b0f92546150b62514bb771e2a0c0ce387f03bda6c56b505209ff25fd3c133d89bbcd97e904e09114d9a7defdeadfc9078ea544d2e401aeecc40bb9fbbf78fd87995a10a1c27cb7789b594ba7efb5c4326a9fe59a070e136db77175464adca417be5dce2f40d10a46a3a3943f26ab7fd9c0398ff8c76ee0a56826a8a88f1dbd",
+   "y": "5df5e01ded31d0297e274e1691c192fe5868fef9e19a84776454b100cf16f65392195a38b90523e2542ee61871c0440cb87c322fc4b4d2ec5e1e7ec766e1be8d4ce935437dc11c3c8fd426338933ebfe739cb3465f4d3668c5e473508253b1e682f65cbdc4fae93c2ea212390e54905a86e2223170b44eaa7da5dd9ffcfb7f3b",
+   "signatures": [
+    {
+     "hash": "sha1",
+     "message": "sample",
+     "r": "2e1a0c2562b2912caaf89186fb0f42001585da55",
+     "s": "29efb6b0aff2d7a68eb70ca313022253b9a88df5"
+    },
+    {
+     "hash": "sha224",
+     "message": "sample",
+     "r": "4bc3b686aea70145856814a6f1bb53346f02101e",
+     "s": "410697b92295d994d21edd2f4ada85566f6f94c1"
+    },
+    {
+     "hash": "sha256",
+     "message": "sample",
+     "r": "81f2f5850be5bc123c43f71a3033e9384611c545",
+     "s": "4cdd914b65eb6c66a8aaad27299bee6b035f5e89"
+    },
+    {
+     "hash": "sha384",
+     "message": "sample",
+     "r": "07f2108557ee0e3921bc1774f1ca9b410b4ce65a",
+     "s": "54df70456c86fac10fab47c1949ab83f2c6f7595"
+    },
+    {
+     "hash": "sha512",
+     "message": "sample",
+     "r": "16c3491f9b8c3fbbdd5e7a7b667057f0d8ee8e1b",
+     "s": "02c36a127a7b89edbb72e4ffbc71dabc7d4fc69c"
+    },
+    {
+     "hash": "sha1",
+     "message": "test",
+     "r": "42ab2052fd43e123f0607f115052a67dcd9c5c77",
+     "s": "183916b0230d45b9931491d4c6b0bd2fb4aaf088"
+    },
+    {
+     "hash": "sha224",
+     "message": "test",
+     "r": "6868e9964e36c1689f6037f91f28d5f2c30610f2",
+     "s": "49cec3acdc83018c5bd2674ecaad35b8cd22940f"
+    },
+    {
+     "hash": "sha256",
+     "message": "test",
+     "r": "22518c127299b0f6fdc9872b282b9e70d0790812",
+     "s": "6837ec18f150d55de95b5e29be7af5d01e4fe160"
+    },
+    {
+     "hash": "sha384",
+     "message": "test",
+     "r": "854cf929b58d73c3cbfdc421e8d5430cd6db5e66",
+     "s": "91d0e0f53e22f898d158380676a871a157cda622"
+    },
+    {
+     "hash": "sha512",
+     "message": "test",
+     "r": "8ea47e475ba8ac6f2d821da3bd212d11a3deb9a0",
+     "s": "7c670c7ad72b6c050c109e1790008097125433e8"
+    }
+   ]
+  },
+  {
+   "section": "A.2.2",
+   "p": "9db6fb5951b66bb6fe1e140f1d2ce5502374161fd6538df1648218642f0b5c48c8f7a41aadfa187324b87674fa1822b00f1ecf8136943d7c55757264e5a1a44ffe012e9936e00c1d3e9310b01c7d179805d3058b2a9f4bb6f9716bfe6117c6b5b3cc4d9be341104ad4a80ad6c94e005f4b993e14f091eb51743bf33050c38de235567e1b34c3d6a5c0ceaa1a0f368213c3d19843d0b4b09dcb9fc72d39c8de41f1bf14d4bb4563ca28371621cad3324b6a2d392145bebfac748805236f5ca2fe92b871cd8f9c36d3292b5509ca8caa77a2adfc7bfd77dda6f71125a7456fea153e433256a2261c6a06ed3693797e7995fad5aabbcfbe3eda2741e375404ae25b",
+   "q": "f2c3119374ce76c9356990b465374a17f23f9ed35089bd969f61c6dde9998c1f",
+   "g": "5c7ff6b06f8f143fe8288433493e4769c4d988ace5be25a0e24809670716c613d7b0cee6932f8faa7c44d2cb24523da53fbe4f6ec3595892d1aa58c4328a06c46a15662e7eaa703a1decf8bbb2d05dbe2eb956c142a338661d10461c0d135472085057f3494309ffa73c611f78b32adbb5740c361c9f35be90997db2014e2ef5aa61782f52abeb8bd6432c4dd097bc5423b285dafb60dc364e8161f4a2a35aca3a10b1c4d203cc76a470a33afdcbdd92959859abd8b56e1725252d78eac66e71ba9ae3f1dd2487199874393cd4d832186800654760e1e34c09e4d155179f9ec0dc4473f996bdce6eed1cabed8b6f116f7ad9cf505df0f998e34ab27514b0ffe7",
+   "y": "667098c654426c78d7f8201eac6c203ef030d43605032c2f1fa937e5237dbd949f34a0a2564fe126dc8b715c5141802ce0979c8246463c40e6b6bdaa2513fa611728716c2e4fd53bc95b89e69949d96512e873b9c8f8dfd499cc312882561adecb31f658e934c0c197f2c4d96b05cbad67381e7b768891e4da3843d24d94cdfb5126e9b8bf21e8358ee0e0a30ef13fd6a664c0dce3731f7fb49a4845a4fd8254687972a2d382599c9bac4e0ed7998193078913032558134976410b89d2c171d123ac35fd977219597aa7d15c1a9a428e59194f75c721ebcbcfae44696a499afa74e04299f132026601638cb87ab79190d4a0986315da8eec6561c938996beadf",
+   "signatures": [
+    {
+     "hash": "sha1",
+     "message": "sample",
+     "r": "3a1b2dbd7489d6ed7e608fd036c83af396e290dbd602408e8677daabd6e7445a",
+     "s": "d26fcba19fa3e3058ffc02ca1596cdbb6e0d20cb37b06054f7e36ded0cdbbccf"
+    },
+    {
+     "hash": "sha224",
+     "message": "sample",
+     "r": "dc9f4deada8d8ff588e98fed0ab690ffce858dc8c79376450eb6b76c24537e2c",
+     "s": "a65a9c3bc7babe286b195d5da68616da8d47fa0097f36dd19f517327dc848cec"
+    },
+    {
+     "hash": "sha256",
+     "message": "sample",
+     "r": "eace8bdbbe353c432a795d9ec556c6d021f7a03f42c36e9bc87e4ac7932cc809",
+     "s": "7081e175455f9247b812b74583e9e94f9ea79bd640dc962533b0680793a38d53"
+    },
+    {
+     "hash": "sha384",
+     "message": "sample",
+     "r": "b2da945e91858834fd9bf616ebac151edbc4b45d27d0dd4a7f6a22739f45c00b",
+     "s": "19048b63d9fd6bca1d9bae3664e1bcb97f7276c306130969f63f38fa8319021b"
+    },
+    {
+     "hash": "sha512",
+     "message": "sample",
+     "r": "2016ed092dc5fb669b8efb3d1f31a91eecb199879be0cf78f02ba062cb4c942e",
+     "s": "d0c76f84b5f091e141572a639a4fb8c230807eea7d55c8a154a224400aff2351"
+    },
+    {
+     "hash": "sha1",
+     "message": "test",
+     "r": "c18270a93cfc6063f57a4dfa86024f700d980e4cf4e2cb65a504397273d98ea0",
+     "s": "414f22e5f31a8b6d33295c7539c1c1ba3a6160d7d68d50ac0d3a5beac2884faa"
+    },
+    {
+     "hash": "sha224",
+     "message": "test",
+     "r": "272aba31572f6cc55e30bf616b7a265312018dd325be031be0cc82aa17870ea3",
+     "s": "e9cc286a52cce201586722d36d1e917eb96a4ebdb47932f9576ac645b3a60806"
+    },
+    {
+     "hash": "sha256",
+     "message": "test",
+     "r": "8190012a1969f9957d56fccaad223186f423398d58ef5b3cefd5a4146a4476f0",
+     "s": "7452a53f7075d417b4b013b278d1bb8bbd21863f5e7b1cee679cf2188e1ab19e"
+    },
+    {
+     "hash": "sha384",
+     "message": "test",
+     "r": "239e66ddbe8f8c230a3d071d601b6ffbdfb5901f94d444c6af56f732beb954be",
+     "s": "6bd737513d5e72fe85d1c750e0f73921fe299b945aad1c802f15c26a43d34961"
+    },
+    {
+     "hash": "sha512",
+     "message": "test",
+     "r": "89ec4bb1400eccff8e7d9aa515cd1de7803f2daff09693ee7fd1353e90a68307",
+     "s": "c9f0bdabcc0d880bb137a994cc7f3980ce91cc10faf529fc46565b15cea854e1"
+    }
+   ]
+  }
+ ],
+ "ecdsa": [
+  {
+   "section": "A.2.5",
+   "Ux": "60fed4ba255a9d31c961eb74c6356d68c049b8923b61fa6ce669622e60f29fb6",
+   "Uy": "7903fe1008b8bc99a41ae9e95628bc64f2f1b20c2d7e9f5177a3c294d4462299",
+   "signatures": [
+    {
+     "hash": "sha1",
+     "message": "sample",
+     "r": "61340c88c3aaebeb4f6d667f672ca9759a6ccaa9fa8811313039ee4a35471d32",
+     "s": "6d7f147dac089441bb2e2fe8f7a3fa264b9c475098fdcf6e00d7c996e1b8b7eb"
+    },
+    {
+     "hash": "sha224",
+     "message": "sample",
+     "r": "53b2fff5d1752b2c689df257c04c40a587fababb3f6fc2702f1343af7ca9aa3f",
+     "s": "b9afb64fdc03dc1a131c7d2386d11e349f070aa432a4acc918bea988bf75c74c"
+    },
+    {
+     "hash": "sha256",
+     "message": "sample",
+     "r": "efd48b2aacb6a8fd1140dd9cd45e81d69d2c877b56aaf991c34d0ea84eaf3716",
+     "s": "f7cb1c942d657c41d436c7a1b6e29f65f3e900dbb9aff4064dc4ab2f843acda8"
+    },
+    {
+     "hash": "sha384",
+     "message": "sample",
+     "r": "0eafea039b20e9b42309fb1d89e213057cbf973dc0cfc8f129edddc800ef7719",
+     "s": "4861f0491e6998b9455193e34e7b0d284ddd7149a74b95b9261f13abde940954"
+    },
+    {
+     "hash": "sha512",
+     "message": "sample",
+     "r": "8496a60b5e9b47c825488827e0495b0e3fa109ec4568fd3f8d1097678eb97f00",
+     "s": "2362ab1adbe2b8adf9cb9edab740ea6049c028114f2460f96554f61fae3302fe"
+    },
+    {
+     "hash": "sha1",
+     "message": "test",
+     "r": "0cbcc86fd6abd1d99e703e1ec50069ee5c0b4ba4b9ac60e409e8ec5910d81a89",
+     "s": "01b9d7b73dfaa60d5651ec4591a0136f87653e0fd780c3b1bc872ffdeae479b1"
+    },
+    {
+     "hash": "sha224",
+     "message": "test",
+     "r": "c37edb6f0ae79d47c3c27e962fa269bb4f441770357e114ee511f662ec34a692",
+     "s": "c820053a05791e521fcaad6042d40aea1d6b1a540138558f47d0719800e18f2d"
+    },
+    {
+     "hash": "sha256",
+     "message": "test",
+     "r": "f1abb023518351cd71d881567b1ea663ed3efcf6c5132b354f28d3b0b7d38367",
+     "s": "019f4113742a2b14bd25926b49c649155f267e60d3814b4c0cc84250e46f0083"
+    },
+    {
+     "hash": "sha384",
+     "message": "test",
+     "r": "83910e8b48bb0c74244ebdf7f07a1c5413d61472bd941ef3920e623fbccebeb6",
+     "s": "8ddbec54cf8cd5874883841d712142a56a8d0f218f5003cb0296b6b509619f2c"
+    },
+    {
+     "hash": "sha512",
+     "message": "test",
+     "r": "461d93f31b6540894788fd206c07cfa0cc35f46fa3c91816fff1040ad1581a04",
+     "s": "39af9f15de0db8d97e72719c74820d304ce5226e32dedae67519e840d1194e55"
+    }
+   ],
+   "curve": "P-256"
+  },
+  {
+   "section": "A.2.6",
+   "Ux": "ec3a4e415b4e19a4568618029f427fa5da9a8bc4ae92e02e06aae5286b300c64def8f0ea9055866064a254515480bc13",
+   "Uy": "8015d9b72d7d57244ea8ef9ac0c621896708a59367f9dfb9f54ca84b3f1c9db1288b231c3ae0d4fe7344fd2533264720",
+   "signatures": [
+    {
+     "hash": "sha1",
+     "message": "sample",
+     "r": "ec748d839243d6fbef4fc5c4859a7dffd7f3abddf72014540c16d73309834fa37b9ba002899f6fda3a4a9386790d4eb2",
+     "s": "a3bcfa947beef4732bf247ac17f71676cb31a847b9ff0cbc9c9ed4c1a5b3facf26f49ca031d4857570ccb5ca4424a443"
+    },
+    {
+     "hash": "sha224",
+     "message": "sample",
+     "r": "42356e76b55a6d9b4631c865445dbe54e056d3b3431766d0509244793c3f9366450f76ee3de43f5a125333a6be060122",
+     "s": "9da0c81787064021e78df658f2fbb0b042bf304665db721f077a4298b095e4834c082c03d83028efbf93a3c23940ca8d"
+    },
+    {
+     "hash": "sha256",
+     "message": "sample",
+     "r": "21b13d1e013c7fa1392d03c5f99af8b30c570c6f98d4ea8e354b63a21d3daa33bde1e888e63355d92fa2b3c36d8fb2cd",
+     "s": "f3aa443fb107745bf4bd77cb3891674632068a10ca67e3d45db2266fa7d1feebefdc63eccd1ac42ec0cb8668a4fa0ab0"
+    },
+    {
+     "hash": "sha384",
+     "message": "sample",
+     "r": "94edbb92a5ecb8aad4736e56c691916b3f88140666ce9fa73d64c4ea95ad133c81a648152e44acf96e36dd1e80fabe46",
+     "s": "99ef4aeb15f178cea1fe40db2603138f130e740a19624526203b6351d0a3a94fa329c145786e679e7b82c71a38628ac8"
+    },
+    {
+     "hash": "sha512",
+     "message": "sample",
+     "r": "ed0959d5880ab2d869ae7f6c2915c6d60f96507f9cb3e047c0046861da4a799cfe30f35cc900056d7c99cd7882433709",
+     "s": "512c8cceee3890a84058ce1e22dbc2198f42323ce8aca9135329f03c068e5112dc7cc3ef3446defceb01a45c2667fdd5"
+    },
+    {
+     "hash": "sha1",
+     "message": "test",
+     "r": "4bc35d3a50ef4e30576f58cd96ce6bf638025ee624004a1f7789a8b8e43d0678acd9d29876daf46638645f7f404b11c7",
+     "s": "d5a6326c494ed3ff614703878961c0fde7b2c278f9a65fd8c4b7186201a2991695ba1c84541327e966fa7b50f7382282"
+    },
+    {
+     "hash": "sha224",
+     "message": "test",
+     "r": "e8c9d0b6ea72a0e7837fea1d14a1a9557f29faa45d3e7ee888fc5bf954b5e62464a9a817c47ff78b8c11066b24080e72",
+     "s": "07041d4a7a0379ac7232ff72e6f77b6ddb8f09b16cce0ec3286b2bd43fa8c6141c53ea5abef0d8231077a04540a96b66"
+    },
+    {
+     "hash": "sha256",
+     "message": "test",
+     "r": "6d6defac9ab64dabafe36c6bf510352a4cc27001263638e5b16d9bb51d451559f918eedaf2293be5b475cc8f0188636b",
+     "s": "2d46f3becbcc523d5f1a1256bf0c9b024d879ba9e838144c8ba6baeb4b53b47d51ab373f9845c0514eefb14024787265"
+    },
+    {
+     "hash": "sha384",
+     "message": "test",
+     "r": "8203b63d3c853e8d77227fb377bcf7b7b772e97892a80f36ab775d509d7a5feb0542a7f0812998da8f1dd3ca3cf023db",
+     "s": "ddd0760448d42d8a43af45af836fce4de8be06b485e9b61b827c2f13173923e06a739f040649a667bf3b828246baa5a5"
+    },
+    {
+     "hash": "sha512",
+     "message": "test",
+     "r": "a0d5d090c9980faf3c2ce57b7ae951d31977dd11c775d314af55f76c676447d06fb6495cd21b4b6e340fc236584fb277",
+     "s": "976984e59b4c77b0e8e4460dca3d9f20e07b9bb1f63beefaf576f6b2e8b224634a2092cd3792e0159ad9cee37659c736"
+    }
+   ],
+   "curve": "P-384"
+  },
+  {
+   "section": "A.2.7",
+   "Ux": "1894550d0785932e00eaa23b694f213f8c3121f86dc97a04e5a7167db4e5bcd371123d46e45db6b5d5370a7f20fb633155d38ffa16d2bd761dcac474b9a2f5023a4",
+   "Uy": "0493101c962cd4d2fddf782285e64584139c2f91b47f87ff82354d6630f746a28a0db25741b5b34a828008b22acc23f924faafbd4d33f81ea66956dfeaa2bfdfcf5",
+   "signatures": [
+    {
+     "hash": "sha1",
+     "message": "sample",
+     "r": "0343b6ec45728975ea5cba6659bbb6062a5ff89eea58be3c80b619f322c87910fe092f7d45bb0f8eee01ed3f20babec079d202ae677b243ab40b5431d497c55d75d",
+     "s": "0e7b0e675a9b24413d448b8cc119d2bf7b2d2df032741c096634d6d65d0dbe3d5694625fb9e8104d3b842c1b0e2d0b98bea19341e8676aef66ae4eba3d5475d5d16"
+    },
+    {
+     "hash": "sha224",
+     "message": "sample",
+     "r": "1776331cfcdf927d666e032e00cf776187bc9fdd8e69d0dabb4109ffe1b5e2a30715f4cc923a4a5e94d2503e9acfed92857b7f31d7152e0f8c00c15ff3d87e2ed2e",
+     "s": "050cb5265417fe2320bbb5a122b8e1a32bd699089851128e360e620a30c7e17ba41a666af126ce100e5799b153b60528d5300d08489ca9178fb610a2006c254b41f"
+    },
+    {
+     "hash": "sha256",
+     "message": "sample",
+     "r": "1511bb4d675114fe266fc4372b87682baecc01d3cc62cf2303c92b3526012659d16876e25c7c1e57648f23b73564d67f61c6f14d527d54972810421e7d87589e1a7",
+     "s": "04a171143a83163d6df460aaf61522695f207a58b95c0644d87e52aa1a347916e4f7a72930b1bc06dbe22ce3f58264afd23704cbb63b29b931f7de6c9d949a7ecfc"
+    },
+    {
+     "hash": "sha384",
+     "message": "sample",
+     "r": "1ea842a0e17d2de4f92c15315c63ddf72685c18195c2bb95e572b9c5136ca4b4b576ad712a52be9730627d16054ba40cc0b8d3ff035b12ae75168397f5d50c67451",
+     "s": "1f21a3cee066e1961025fb048bd5fe2b7924d0cd797babe0a83b66f1e35eeaf5fde143fa85dc394a7dee766523393784484bdf3e00114a1c857cde1aa203db65d61"
+    },
+    {
+     "hash": "sha512",
+     "message": "sample",
+     "r": "0c328fafcbd79dd77850370c46325d987cb525569fb63c5d3bc53950e6d4c5f174e25a1ee9017b5d450606add152b534931d7d4e8455cc91f9b15bf05ec36e377fa",
+     "s": "0617cce7cf5064806c467f678d3b4080d6f1cc50af26ca209417308281b68af282623eaa63e5b5c0723d8b8c37ff0777b1a20f8ccb1dccc43997f1ee0e44da4a67a"
+    },
+    {
+     "hash": "sha1",
+     "message": "test",
+     "r": "13bad9f29abe20de37ebeb823c252ca0f63361284015a3bf430a46aaa80b87b0693f0694bd88afe4e661fc33b094cd3b7963bed5a727ed8bd6a3a202abe009d0367",
+     "s": "1e9bb81ff7944ca409ad138dbbee228e1afcc0c890fc78ec8604639cb0dbdc90f717a99ead9d272855d00162ee9527567dd6a92cbd629805c0445282bbc916797ff"
+    },
+    {
+     "hash": "sha224",
+     "message": "test",
+     "r": "1c7ed902e123e6815546065a2c4af977b22aa8eaddb68b2c1110e7ea44d42086bfe4a34b67ddc0e17e96536e358219b23a706c6a6e16ba77b65e1c595d43cae17fb",
+     "s": "177336676304fcb343ce028b38e7b4fba76c1c1b277da18cad2a8478b2a9a9f5bec0f3ba04f35db3e4263569ec6aade8c92746e4c82f8299ae1b8f1739f8fd519a4"
+    },
+    {
+     "hash": "sha256",
+     "message": "test",
+     "r": "00e871c4a14f993c6c7369501900c4bc1e9c7b0b4ba44e04868b30b41d8071042eb28c4c250411d0ce08cd197e4188ea4876f279f90b3d8d74a3c76e6f1e4656aa8",
+     "s": "0cd52dbaa33b063c3a6cd8058a1fb0a46a4754b034fcc644766ca14da8ca5ca9fde00e88c1ad60ccba759025299079d7a427ec3cc5b619bfbc828e7769bcd694e86"
+    },
+    {
+     "hash": "sha384",
+     "message": "test",
+     "r": "14bee21a18b6d8b3c93fab08d43e739707953244fdbe924fa926d76669e7ac8c89df62ed8975c2d8397a65a49dcc09f6b0ac62272741924d479354d74ff6075578c",
+     "s": "133330865c067a0eaf72362a65e2d7bc4e461e8c8995c3b6226a21bd1aa78f0ed94fe536a0dca35534f0cd1510c41525d163fe9d74d134881e35141ed5e8e95b979"
+    },
+    {
+     "hash": "sha512",
+     "message": "test",
+     "r": "13e99020abf5cee7525d16b69b229652ab6bdf2affcaef38773b4b7d08725f10cdb93482fdcc54edcee91eca4166b2a7c6265ef0ce2bd7051b7cef945babd47ee6d",
+     "s": "1fbd0013c674aa79cb39849527916ce301c66ea7ce8b80682786ad60f98f7e78a19ca69eff5c57400e3b3a0ad66ce0978214d13baf4e9ac60752f7b155e2de4dce3"
+    }
+   ],
+   "curve": "P-521"
+  }
+ ]
+}

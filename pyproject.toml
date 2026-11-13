@@ -1,0 +1,100 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sigwire"
+dynamic = ["version"]
+description = "Parse and describe lightweight signature and key formats (SSHSIG, signify, minisign, usign, Nix and Guix substitute signatures, apk and xbps signatures, Homebrew JWS), and with the [verify] extra verify them: RSA, ECDSA, Ed25519 over a stated policy"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+authors = [{ name = "Justin Capella" }]
+keywords = ["sshsig", "signify", "minisign", "usign", "nix", "guix", "jws", "signatures", "supply-chain", "verify", "rsa", "ecdsa", "ed25519"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Security :: Cryptography",
+  "Typing :: Typed",
+]
+# Empty, and it stays empty: the parse layer is standard library only. Verification is the
+# `verify` extra below, which pulls in `cryptography`.
+dependencies = []
+
+[project.optional-dependencies]
+# `sigwire.verify`: a strict seam over `cryptography` for the primitives, by the owner's rule of
+# 2026-11-12: "we can use the cryptography package for RSA and AES and those cryptographic
+# primitives, but lets roll our own for everything else (even asn1 and cert parsing)". The floor is
+# the oldest release the suite has been run against (46.0.7, 2026-11-13), not the portfolio's 50.0.2
+# pin, which was never installed here; see ROADMAP.md row sw.verify.backend.floor.
+verify = ["cryptography>=46.0.7"]
+dev = [
+  "pytest",
+  "pytest-cov",
+  "ruff",
+  "mypy",
+  # The tests use `cryptography` twice over: as the backend of `sigwire.verify`, and as the
+  # independent oracle that generates keys and signatures the parsers have to read back.
+  "cryptography>=46.0.7",
+  "build",
+]
+
+[project.urls]
+Homepage = "https://github.com/b1tninja/sigwire"
+Repository = "https://github.com/b1tninja/sigwire"
+Issues = "https://github.com/b1tninja/sigwire/issues"
+
+[tool.hatch.version]
+path = "sigwire/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["sigwire"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/sigwire/", "/tests/", "/docs/", "/README.md", "/ROADMAP.md", "/PLAN.md", "/SECURITY.md", "/LICENSE", "/NOTICE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.coverage.run]
+branch = true
+source = ["sigwire"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "N", "UP", "SIM", "C4", "PT", "RUF", "S", "RET", "ARG"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S106", "S311", "ARG001", "ARG002"]
+# S324 is the deliberate SHA-1 of the legacy and refusal tests; N802/N806 allow the RFCs' own
+# variable names (L, P) in the reference oracle.
+"tests/verify/*" = ["S324", "N802", "N806"]
+# The four outcomes are named for what they mean to a caller (MalformedInput, Unsupported,
+# PolicyRefusal, BadSignature); an Error suffix would make "BadSignatureError" read like a bug.
+"sigwire/verify/errors.py" = ["N818"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true

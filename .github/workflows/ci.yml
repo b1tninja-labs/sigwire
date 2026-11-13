@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy sigwire tests
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q --cov
+      # Asserts stripped: a check guarded by assert is unguarded in production.
+      - run: python -O -m pytest -q
+
+  base-install:
+    # The base install has no dependency: the parsers import without cryptography, and the
+    # verify subpackage says how to get it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install .
+      - run: python -c "import sigwire, sigwire.ssh, sigwire.signify, sigwire.minisign, sigwire.usign, sigwire.nix, sigwire.apk, sigwire.xbps, sigwire.jws"
+      - run: |
+          if python -c "import sigwire.verify" 2> err.txt; then exit 1; fi
+          grep -F 'pip install "sigwire[verify]"' err.txt
+      - run: python -m pip install ".[verify]"
+      - run: python -c "import sigwire.verify"
