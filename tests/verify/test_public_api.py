@@ -19,6 +19,8 @@ SURFACE = [
     ("rsa", "verify_pkcs1v15", "RFC 8017"),
     ("rsa", "verify_pss", "RFC 8017"),
     ("ecdsa", "verify", "FIPS 186-5"),
+    ("ecdsa", "decode_der", "RFC 3279"),
+    ("formats", "verify_dsse", "DSSE v1.0.2"),
     ("eddsa", "verify_ed25519", "RFC 8032"),
     ("eddsa", "verify_ed448", "RFC 8032"),
     ("dsa", "verify", "FIPS 186-4"),

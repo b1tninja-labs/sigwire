@@ -31,6 +31,8 @@ info.fingerprint()             # the string Nix signs; info.signatures[0].key_id
 | apk v2, xbps | `sigwire.apk`, `sigwire.xbps` | `.SIGN.*` entries, `.sig2`, RSA keys and fingerprints |
 | JWS | `sigwire.jws` | compact and JSON forms, RFC 7797, as Homebrew uses |
 | armor | `sigwire.armor` | SSH parsed; OpenPGP detected and handed to pgpenv |
+| DSSE | `sigwire.dsse` | DSSE v1.0.2 PAE and JSON envelope; `keyid` kept as a hint only |
+| Sigstore bundle | `sigwire.sigstore` | bundle 0.1/0.2/0.3 JSON, parsed only (verifying one is `attestkit[sigstore]`'s) |
 
 Every parser returns a typed description (`PublicKey` or `Signature`) and raises a `SigwireError`
 subclass on bad input; sizes are bounded. See `ROADMAP.md` for what is pinned by a test, `PLAN.md` for
@@ -65,6 +67,7 @@ formats.verify_narinfo(info, [nix.parse_public_key(trusted)])  # one good Sig fr
 | apk v2 | `verify_apk` | RSA PKCS #1 v1.5, profile `alpine-apk-v2` |
 | xbps | `verify_xbps` | RSA PKCS #1 v1.5 over SHA-256, profile `void-xbps` |
 | JWS | `verify_jws` | RS256/384/512, PS256/384/512 (Homebrew PS512, profile `homebrew-jws`), ES256/384/512 with a JWK from `jws.parse_jwk` |
+| DSSE | `verify_dsse`, `dsse_accepted_keys` | over PAE with a caller's `DsseKey`: ECDSA P-256/384/521 (DER or `r \|\| s`), Ed25519, RSA PKCS #1 v1.5 and PSS; `(t, n)` threshold over unique keys; `keyid` never consulted |
 | Guix | `verify_guix_narinfo`, `guix_status` | Guix's own statuses; ECDSA over Edwards25519 per libgcrypt (`verify.edwards_ecdsa`) |
 
 Each returns `True`; `False` for anything wrong with the signature, or a signature made by a different

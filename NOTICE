@@ -16,6 +16,10 @@ Test vectors under tests/verify/vectors/rfc8032_ed25519.json, tests/verify/vecto
 and tests/verify/vectors/rfc6979_a2.json are extracted from RFC 8032 section 7 and RFC 6979
 appendix A.2, Copyright (c) the IETF Trust and the persons identified as the document authors.
 
+tests/fixtures/dsse/spec-hello-world.json and the public key in tests/verify/test_dsse.py are the
+test vector of the DSSE protocol specification v1.0.2 (https://github.com/secure-systems-lab/dsse,
+tag v1.0.2), licensed under the Apache License, Version 2.0.
+
 This product includes test vectors from Project Wycheproof
 (https://github.com/C2SP/wycheproof, commit 65ca494727a52944c204441c860b039e6786b99b),
 licensed under the Apache License, Version 2.0; a copy of that license is in

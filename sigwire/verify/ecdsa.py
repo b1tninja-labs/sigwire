@@ -7,7 +7,8 @@ Python, starting from a copy of `ctspy/ecdsa.py` (ctspy commit 6a36352); that co
 `tests/verify/reference.py` as the suite's independent oracle.
 
 The function takes the integers `qx`, `qy`, `r`, `s` and a digest. Decoding them is the caller's
-job (asn1core for DER, or `decode_fixed` for the IEEE P1363 `r || s` form JWS and SSH use).
+job (asn1core for DER in general, or `decode_fixed` for the IEEE P1363 `r || s` form JWS and SSH use).
+`decode_der` reads the one DER shape a DSSE or Sigstore signature is, `Ecdsa-Sig-Value`, strictly.
 
 The checks, in the order an attacker meets them, all made here before the backend is called:
 
@@ -35,7 +36,7 @@ from . import _backend, hashes
 from .errors import MalformedInput, Unsupported
 from .policy import DEFAULT, ECDSA, Policy
 
-__all__ = ["P256", "P384", "P521", "Curve", "curve", "decode_fixed", "verify"]
+__all__ = ["P256", "P384", "P521", "Curve", "curve", "decode_der", "decode_fixed", "verify"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -174,6 +175,59 @@ def decode_fixed(curve_: str | Curve, signature: bytes) -> tuple[int, int]:
             f"{c.name} fixed-width signatures are {2 * width} bytes, this one is {len(signature)}"
         )
     return int.from_bytes(signature[:width], "big"), int.from_bytes(signature[width:], "big")
+
+
+def _der_length(data: bytes, pos: int) -> tuple[int, int]:
+    if pos >= len(data):
+        raise MalformedInput("DER length runs past the signature")
+    first = data[pos]
+    if first < 0x80:
+        return first, pos + 1
+    if first != 0x81:  # every ECDSA-Sig-Value up to P-521 fits in one length octet
+        raise MalformedInput("DER length form not allowed in an ECDSA signature")
+    if pos + 1 >= len(data) or data[pos + 1] < 0x80:
+        raise MalformedInput("DER long-form length that is truncated or not minimal")
+    return data[pos + 1], pos + 2
+
+
+def _der_positive_integer(data: bytes, pos: int, limit: int) -> tuple[int, int]:
+    if pos >= len(data) or data[pos] != 0x02:
+        raise MalformedInput("expected a DER INTEGER in the ECDSA signature")
+    length, pos = _der_length(data, pos + 1)
+    if length == 0 or length > limit or pos + length > len(data):
+        raise MalformedInput("ECDSA signature INTEGER has an impossible length")
+    body = data[pos : pos + length]
+    if body[0] & 0x80:
+        raise MalformedInput("ECDSA signature INTEGER is negative")
+    if length > 1 and body[0] == 0 and not body[1] & 0x80:
+        raise MalformedInput("ECDSA signature INTEGER is not minimally encoded")
+    return int.from_bytes(body, "big"), pos + length
+
+
+def decode_der(curve_: str | Curve, signature: bytes) -> tuple[int, int]:
+    """Read a DER ``Ecdsa-Sig-Value ::= SEQUENCE { r INTEGER, s INTEGER }`` (RFC 3279; rfclib
+    indexes the definition at RFC3279 section 2.2.2 paragraph 16) into ``(r, s)``.
+
+    Strict DER: one SEQUENCE with a minimal definite length and nothing after it, two minimal
+    non-negative INTEGERs no wider than the curve order plus a sign octet. Raises `MalformedInput`
+    otherwise; as with :func:`decode_fixed`, a verifier should read that as a bad signature. This is
+    the one DER shape the seam reads itself; general DER is asn1core's.
+    """
+    c = curve(curve_)
+    if not isinstance(signature, (bytes, bytearray, memoryview)):
+        raise MalformedInput("signature must be bytes")
+    data = bytes(signature)
+    if len(data) < 8 or data[0] != 0x30:
+        raise MalformedInput("an ECDSA DER signature is a SEQUENCE")
+    length, pos = _der_length(data, 1)
+    if pos + length != len(data):
+        raise MalformedInput("ECDSA DER signature length does not match its content")
+    limit = c.scalar_bytes + 1
+    r, pos = _der_positive_integer(data, pos, limit)
+    s, pos = _der_positive_integer(data, pos, limit)
+    if pos != len(data):
+        raise MalformedInput("trailing data inside the ECDSA DER signature")
+    return r, s
 
 
 # A bare digest names no hash; ECDSA uses only its bits, so any hash of the same length gives the

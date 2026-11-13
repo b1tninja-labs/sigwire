@@ -30,3 +30,11 @@ MAX_JWS = 64 * 1024 * 1024
 MAX_JSON_DEPTH = 16
 #: signatures in one JWS general serialization
 MAX_JWS_SIGNATURES = 16
+#: a DSSE JSON envelope; an in-toto SBOM attestation can be megabytes, so this is generous
+MAX_DSSE = 64 * 1024 * 1024
+#: signatures in one DSSE envelope
+MAX_DSSE_SIGNATURES = 16
+#: a Sigstore bundle as JSON (CPython 3.14.0's is 5,378 bytes; a DSSE bundle carries its payload)
+MAX_SIGSTORE_BUNDLE = 64 * 1024 * 1024
+#: certificates in one chain, log entries, RFC 3161 timestamps, or hashes in one inclusion proof
+MAX_SIGSTORE_ITEMS = 64

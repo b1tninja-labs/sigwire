@@ -12,7 +12,7 @@ from collections.abc import Callable
 
 import pytest
 
-from sigwire import apk, guix, jws, minisign, nix, sexp, signify, ssh, usign, xbps
+from sigwire import apk, dsse, guix, jws, minisign, nix, sexp, signify, sigstore, ssh, usign, xbps
 from sigwire.armor import describe_armor
 from sigwire.errors import SigwireError
 from tests.helpers import fx
@@ -42,6 +42,8 @@ CASES: list[tuple[str, Parser, str]] = [
     ("guix-key", guix.parse_public_key, "guix/berlin.guix.gnu.org.pub"),
     ("jws-json", jws.parse_json, "jws/homebrew-shape.json"),
     ("xbps-sig2", xbps.parse_sig2, "ssh/p256.pub"),
+    ("dsse-envelope", dsse.parse_envelope, "dsse/spec-hello-world.json"),
+    ("sigstore-bundle", sigstore.parse_bundle, "sigstore/synthetic-v0.3-dsse.json"),
 ]
 
 

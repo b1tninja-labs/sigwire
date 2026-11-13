@@ -1,0 +1,30 @@
+{
+  "_comment": "Real artifacts the suite reads from a cache outside the repository, pinned by sha256 and size. Fetch them with: python tools/fetch_artifacts.py. Terms and why each is cached rather than vendored: tests/fixtures/SOURCES.md.",
+  "artifacts": {
+    "cpython-3.14.0.tgz.sigstore": {
+      "url": "https://www.python.org/ftp/python/3.14.0/Python-3.14.0.tgz.sigstore",
+      "sha256": "0ee25a1103a2301847f610574405d7ac6d38e801e7b7c9fe1196a4e60fe70f21",
+      "size": 5378
+    },
+    "npm-sigstore-3.1.0-attestations.json": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/sigstore@3.1.0",
+      "sha256": "92aa0e0815803592d89cd2c0e2f30811ac6c7c379c2d60deb0b8770d7c65976e",
+      "size": 14209
+    },
+    "npm-registry-keys.json": {
+      "url": "https://registry.npmjs.org/-/npm/v1/keys",
+      "sha256": "faf23d8753d5bb79df250f10391ac89b63ecf7743e48487a544a99c847f9c8df",
+      "size": 580
+    },
+    "conformance-happy-path-intoto-in-dsse-v3.sigstore.json": {
+      "url": "https://raw.githubusercontent.com/sigstore/sigstore-conformance/006d1d9e395b3d8e840612eb846a54b33e36eac0/test/assets/bundle-verify/happy-path-intoto-in-dsse-v3/bundle.sigstore.json",
+      "sha256": "0b205ad5900e2f8009cb97a1e97c38e7759a64e4356ac97797bf3cbf7d7551c7",
+      "size": 11737
+    },
+    "conformance-dsse-invalid-sig_fail.sigstore.json": {
+      "url": "https://raw.githubusercontent.com/sigstore/sigstore-conformance/006d1d9e395b3d8e840612eb846a54b33e36eac0/test/assets/bundle-verify/dsse-invalid-sig_fail/bundle.sigstore.json",
+      "sha256": "e759d9a6d80e10c29f4e75436d69a5cf8dfa7bbf4036e8777277d8db356a0a66",
+      "size": 11747
+    }
+  }
+}

@@ -24,6 +24,7 @@ from typing import Literal, Protocol
 
 from .. import guix
 from ..apk import ApkSignature
+from ..dsse import DsseKey, Envelope
 from ..jws import JwsSignature
 from ..minisign import MinisignSignature
 from ..model import PublicKey, Signature
@@ -36,8 +37,10 @@ from .errors import MalformedInput, Unsupported
 from .policy import CONSUMERS, DEFAULT, Policy
 
 __all__ = [
+    "dsse_accepted_keys",
     "guix_status",
     "verify_apk",
+    "verify_dsse",
     "verify_guix_narinfo",
     "verify_jws",
     "verify_minisign",
@@ -436,3 +439,85 @@ def verify_jws(
     return rsa.verify_pss(
         n, e, signing_input, signature.signature, hash_name, salt_length="digest", policy=policy
     )
+
+
+_DSSE_ECDSA = {
+    "ecdsa-p256-sha256": ("P-256", "sha256"),
+    "ecdsa-p384-sha384": ("P-384", "sha384"),
+    "ecdsa-p521-sha512": ("P-521", "sha512"),
+}
+
+
+def _dsse_one(key: DsseKey, signed: bytes, signature: bytes, policy: Policy) -> bool:
+    """One signature against one key over the PAE bytes."""
+    if key.algorithm == "ed25519":
+        if not isinstance(key.material, bytes):  # pragma: no cover - DsseKey checked it
+            raise MalformedInput("an ed25519 DSSE key is bytes")
+        return eddsa.verify_ed25519(key.material, signed, signature, policy=policy)
+    if not isinstance(key.material, tuple):  # pragma: no cover - DsseKey checked it
+        raise MalformedInput(f"a {key.algorithm} DSSE key is a pair of integers")
+    first, second = key.material
+    if key.algorithm in _DSSE_ECDSA:
+        curve_name, hash_name = _DSSE_ECDSA[key.algorithm]
+        decode = ecdsa.decode_der if key.ecdsa_encoding == "der" else ecdsa.decode_fixed
+        try:
+            r, s = decode(curve_name, signature)
+        except MalformedInput:
+            return False  # a signature that is not the agreed encoding does not verify
+        digest = hashlib.new(hash_name, signed).digest()
+        return ecdsa.verify(
+            curve_name, first, second, digest, r, s, hash_name=hash_name, policy=policy
+        )
+    scheme, hash_name = key.algorithm.rsplit("-", 1)
+    if scheme == "rsa-pkcs1v15":
+        return rsa.verify_pkcs1v15(first, second, signed, signature, hash_name, policy=policy)
+    return rsa.verify_pss(
+        first, second, signed, signature, hash_name, salt_length="digest", policy=policy
+    )
+
+
+def dsse_accepted_keys(
+    envelope: Envelope, keys: Iterable[DsseKey], *, policy: Policy = DEFAULT
+) -> tuple[DsseKey, ...]:
+    """The trusted keys at least one of ``envelope``'s signatures verifies under, DSSE v1.0.2.
+
+    Every signature is tried against every key over ``PAE(UTF8(payloadType), payload)``; a
+    signature's ``keyid`` is never read, because protocol.md says it "MUST NOT be used for security
+    decisions". Keys are unique by algorithm and material (:attr:`DsseKey.identity`), so a
+    signature repeated, or a key listed twice, is still one key. Raises the seam's typed refusals
+    (`MalformedInput`, `Unsupported`, `PolicyRefusal`) for a key the policy or the backend refuses.
+    """
+    trusted: dict[object, DsseKey] = {}
+    for key in keys:
+        if not isinstance(key, DsseKey):
+            raise MalformedInput(f"DSSE keys are DsseKey, not {type(key).__name__}")
+        trusted.setdefault(key.identity, key)
+    signed = envelope.pae()
+    accepted: dict[object, DsseKey] = {}
+    for entry in envelope.signatures:
+        for identity, key in trusted.items():
+            if identity not in accepted and _dsse_one(key, signed, entry.signature, policy):
+                accepted[identity] = key
+    return tuple(accepted.values())
+
+
+def verify_dsse(
+    envelope: Envelope,
+    keys: Iterable[DsseKey],
+    *,
+    threshold: int = 1,
+    policy: Policy = DEFAULT,
+) -> bool:
+    """A ``(t, n)``-envelope check, DSSE v1.0.2 protocol.md "Multi-signature Verification".
+
+    True when signatures verify under at least ``threshold`` unique trusted keys; False otherwise,
+    including for an envelope with no signatures. Raises `MalformedInput` for no trusted keys or a
+    threshold below one. The payload type is not judged here: checking that it is one the
+    application supports, and handing on exactly ``envelope.payload``, is the caller's step.
+    """
+    if isinstance(threshold, bool) or not isinstance(threshold, int) or threshold < 1:
+        raise MalformedInput("threshold must be an int of at least 1")
+    trusted = tuple(keys)
+    if not trusted:
+        raise MalformedInput("verify_dsse needs at least one trusted key")
+    return len(dsse_accepted_keys(envelope, trusted, policy=policy)) >= threshold

@@ -13,7 +13,7 @@ import sys
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-PARSERS = "ssh, signify, minisign, usign, nix, guix, sexp, apk, xbps, jws, armor, rsa_spki"
+PARSERS = "ssh, signify, minisign, usign, nix, guix, sexp, apk, xbps, jws, armor, rsa_spki, dsse, sigstore"
 
 
 def _run(code: str) -> subprocess.CompletedProcess[str]:

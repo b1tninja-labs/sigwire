@@ -22,6 +22,19 @@ All fetched or generated 2026-11-13. Public keys and signatures only; no private
 | `nix/gdb.narinfo` | https://cache.nixos.org/000b7g0nqi237818s99w3x0by5m3iakf.narinfo | public cache metadata |
 | `guix/berlin.guix.gnu.org.pub` | https://git.savannah.gnu.org/cgit/guix.git/plain/etc/substitutes/berlin.guix.gnu.org.pub | GPL-3.0-or-later project; one public key |
 | `jws/homebrew-shape.json` | Protected header, `kid` and padded signature copied from the tail of https://formulae.brew.sh/api/formula.jws.json; the payload is **replaced** by a synthetic string, so this signature does not verify. | BSD-2-Clause (Homebrew); shape only |
+| `dsse/spec-hello-world.json` | The envelope of the "Test Vectors" section of https://raw.githubusercontent.com/secure-systems-lab/dsse/v1.0.2/protocol.md, copied byte for byte; its public key (X, Y) is inline in `tests/verify/test_dsse.py`, the private `d` the spec prints is not copied | Apache-2.0 (DSSE); attribution in NOTICE |
+| `sigstore/synthetic-v0.3-dsse.json` | Written here: a v0.3 bundle around the DSSE spec envelope, with a made-up key hint and log entry | Ours (Apache-2.0) |
+
+### Cached, not vendored (`tests/fixtures/ARTIFACTS.json`, fetched by `tools/fetch_artifacts.py`)
+
+Read 2026-11-13, one request per second, each pinned by sha256 and size. The tests that read them skip with
+`ARTIFACT CACHE MISSING` when the cache is empty.
+
+| Name | Origin | Why cached |
+|---|---|---|
+| `cpython-3.14.0.tgz.sigstore` | https://www.python.org/ftp/python/3.14.0/Python-3.14.0.tgz.sigstore (5,378 bytes) | python.org: "the contents of this website are copyright" PSF except where otherwise specified; the bundle is release metadata, not the PSF-licensed source, so it is not redistributed here |
+| `npm-sigstore-3.1.0-attestations.json`, `npm-registry-keys.json` | https://registry.npmjs.org/-/npm/v1/attestations/sigstore@3.1.0 and `/-/npm/v1/keys` | npm Open Source Terms (updated 2022-03-10) limit "data about the security of Packages ... supplementary security documentation" to personal or internal use and forbid giving others copies; attestations may be that, so they are not vendored |
+| `conformance-*.sigstore.json` | sigstore/sigstore-conformance commit 006d1d9e, `test/assets/bundle-verify/happy-path-intoto-in-dsse-v3` and `dsse-invalid-sig_fail` | the repository carries no LICENSE file and no licence in pyproject.toml |
 
 Inline in tests: RFC 7515 A.2 compact JWS and RFC 4716 section 3.6 key (RFC text), the SSHSIG example
 from PROTOCOL.sshsig, the Nix default key string from `globals.hh`.

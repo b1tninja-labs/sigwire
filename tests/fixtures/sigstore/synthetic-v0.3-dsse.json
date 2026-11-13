@@ -1,0 +1,28 @@
+{
+  "mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+  "verificationMaterial": {
+    "publicKey": {"hint": "dsse-spec-example-p256"},
+    "tlogEntries": [
+      {
+        "logIndex": "12",
+        "logId": {"keyId": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="},
+        "kindVersion": {"kind": "dsse", "version": "0.0.1"},
+        "integratedTime": "1700000000",
+        "inclusionPromise": {"signedEntryTimestamp": "MEUCIQ=="},
+        "inclusionProof": {
+          "logIndex": "12",
+          "rootHash": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "treeSize": "13",
+          "hashes": ["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="],
+          "checkpoint": {"envelope": "example.org/log\n13\nAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\n\n"}
+        },
+        "canonicalizedBody": "e30="
+      }
+    ]
+  },
+  "dsseEnvelope": {
+    "payload": "aGVsbG8gd29ybGQ=",
+    "payloadType": "http://example.com/HelloWorld",
+    "signatures": [{"sig": "A3JqsQGtVsJ2O2xqrI5IcnXip5GToJ3F+FnZ+O88SjtR6rDAajabZKciJTfUiHqJPcIAriEGAHTVeCUjW2JIZA==", "keyid": ""}]
+  }
+}

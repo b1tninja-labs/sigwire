@@ -5,7 +5,8 @@ which needs ``cryptography`` and is never imported by the parsers; the base inst
 
 Each format is a module: :mod:`sigwire.ssh`, :mod:`sigwire.signify`, :mod:`sigwire.minisign`,
 :mod:`sigwire.usign`, :mod:`sigwire.nix`, :mod:`sigwire.guix`, :mod:`sigwire.apk`,
-:mod:`sigwire.xbps`, :mod:`sigwire.jws`. :func:`describe_armor` routes armored text.
+:mod:`sigwire.xbps`, :mod:`sigwire.jws`, :mod:`sigwire.dsse` (DSSE envelopes and PAE) and
+:mod:`sigwire.sigstore` (Sigstore bundles, parsed only). :func:`describe_armor` routes armored text.
 """
 
 from __future__ import annotations
