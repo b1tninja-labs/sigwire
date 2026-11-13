@@ -35,6 +35,30 @@ jobs:
       # Asserts stripped: a check guarded by assert is unguarded in production.
       - run: python -O -m pytest -q
 
+  backend-floor:
+    # Row sw.verify.backend.floor: the declared floor of the verify extra is only honest if the
+    # suite passes on it. Each entry installs that exact cryptography release over a bare
+    # `pytest` (not the dev extra, which pins the floor from above) and runs the whole suite.
+    # tests/verify/test_backend_floor.py keeps pyproject's floor inside this list.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        cryptography: ["40.0.2", "41.0.7", "42.0.8", "43.0.3", "46.0.7", "latest"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pytest
+      - if: matrix.cryptography != 'latest'
+        run: python -m pip install "cryptography==${{ matrix.cryptography }}"
+      - if: matrix.cryptography == 'latest'
+        run: python -m pip install cryptography
+      - run: python -c "import cryptography; print(cryptography.__version__)"
+      - run: python -m pytest -q
+
   base-install:
     # The base install has no dependency: the parsers import without cryptography, and the
     # verify subpackage says how to get it.

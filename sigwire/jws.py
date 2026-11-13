@@ -28,11 +28,15 @@ _HASH = {
     "RS256": "sha256", "RS384": "sha384", "RS512": "sha512",
     "PS256": "sha256", "PS384": "sha384", "PS512": "sha512",
     "ES256": "sha256", "ES384": "sha384", "ES512": "sha512",
-    "EdDSA": None,
+    # RFC 8037 section 3.1 names EdDSA; RFC 9864 section 2.2 deprecates it for Ed25519 and Ed448
+    "EdDSA": None, "Ed25519": None, "Ed448": None,
 }  # fmt: skip
 _UNDERSTOOD_CRIT = frozenset({"b64"})
 #: RFC 7518 section 6.2.1.1 and section 6.2.1.2: the full coordinate size in octets per curve
 _EC_COORDINATE_OCTETS = {"P-256": 32, "P-384": 48, "P-521": 66}
+#: RFC 8037 section 3.1: the OKP subtypes that sign, with the public key size in octets
+#: (RFC 8032 section 7 test vectors; the 57 is pinned by sigwire.verify.eddsa)
+_OKP_SIGNING_OCTETS = {"Ed25519": 32, "Ed448": 57}
 
 
 def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -240,12 +244,15 @@ def parse_json(data: str | bytes, *, max_size: int = MAX_JWS) -> Jws:
 
 
 def parse_jwk(data: str | bytes, *, max_size: int = MAX_JWS) -> PublicKey:
-    """Describe a JWK that is an Elliptic Curve public key (RFC 7518 section 6.2.1).
+    """Describe a JWK that is a public key for a JWS signature.
 
-    ``kty`` must be ``EC`` with ``crv`` one of ``P-256``, ``P-384`` or ``P-521``, and ``x`` and
-    ``y`` the base64url of a coordinate at the curve's full size (section 6.2.1.2: 66 octets for
-    ``P-521``). A JWK carrying ``d`` is a private key and is refused: this library verifies and
-    holds no secrets. Other key types are :class:`UnsupportedError`. A ``kid`` becomes ``key_id``.
+    ``kty`` ``EC`` (RFC 7518 section 6.2.1) with ``crv`` one of ``P-256``, ``P-384`` or ``P-521``,
+    ``x`` and ``y`` the base64url of a coordinate at the curve's full size (section 6.2.1.2: 66 octets
+    for ``P-521``); or ``kty`` ``OKP`` (RFC 8037 section 2) with ``crv`` ``Ed25519`` or ``Ed448``
+    and ``x`` the public key octets (32 and 57, the sizes :mod:`sigwire.verify.eddsa` pins). ``X25519`` and
+    ``X448`` are :class:`UnsupportedError`: RFC 8037 section 3.2 says they MUST NOT be used for
+    signing. A JWK carrying ``d`` is a private key and is refused: this library verifies and holds
+    no secrets. Other key types are :class:`UnsupportedError`. A ``kid`` becomes ``key_id``.
     """
     if len(data) > max_size:
         raise LimitError(f"JWK is {len(data)} bytes, limit is {max_size}")
@@ -253,11 +260,29 @@ def parse_jwk(data: str | bytes, *, max_size: int = MAX_JWS) -> PublicKey:
     if not isinstance(obj, dict):
         raise MalformedError("a JWK is a JSON object")
     kty = obj.get("kty")
-    if kty != "EC":
-        raise UnsupportedError(f"JWK key type {kty!r}: only EC public keys are described")
+    if kty not in ("EC", "OKP"):
+        raise UnsupportedError(f"JWK key type {kty!r}: only EC and OKP public keys are described")
     if "d" in obj:
         raise MalformedError("the JWK holds a private key (d); give the public parameters only")
     crv = obj.get("crv")
+    kid = obj.get("kid")
+    if kty == "OKP":
+        if crv not in _OKP_SIGNING_OCTETS:
+            raise UnsupportedError(f"JWK OKP curve {crv!r} is not an EdDSA signing curve")
+        text = obj.get("x")
+        if not isinstance(text, str):
+            raise MalformedError("an OKP JWK needs a string x (RFC 8037 section 2)")
+        raw = b64url_decode(text, what="JWK x")
+        if len(raw) != _OKP_SIGNING_OCTETS[crv]:
+            raise MalformedError(
+                f"JWK x is {len(raw)} octets, {crv} needs {_OKP_SIGNING_OCTETS[crv]}"
+            )
+        return PublicKey(
+            scheme=SCHEME,
+            algorithm=f"OKP/{crv}",
+            key_id=kid if isinstance(kid, str) else None,
+            fields={"crv": crv, "x": raw},
+        )
     if crv not in _EC_COORDINATE_OCTETS:
         raise UnsupportedError(f"JWK curve {crv!r}")
     width = _EC_COORDINATE_OCTETS[crv]
@@ -270,7 +295,6 @@ def parse_jwk(data: str | bytes, *, max_size: int = MAX_JWS) -> PublicKey:
         if len(raw) != width:
             raise MalformedError(f"JWK {name} is {len(raw)} octets, {crv} needs {width}")
         coordinates[name] = int.from_bytes(raw, "big")
-    kid = obj.get("kid")
     return PublicKey(
         scheme=SCHEME,
         algorithm=f"EC/{crv}",

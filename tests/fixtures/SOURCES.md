@@ -60,3 +60,10 @@ obtained.
 
 Oracle runs (not tests of sigwire): the Nix recipe was verified with `cryptography` against the
 cache.nixos.org key; the SSH signed-data recipes are verified in `tests/test_ssh.py` the same way.
+
+`jws-ed448-libgcrypt.json`: two Ed448 JWSs (`alg` `EdDSA` and `Ed448`) and the public JWK, made 2026-11-13 by
+`tools/gcrypt_ed448.c` against libgcrypt 1.12.2 in WSL, with the secret key of the RFC 8032 section 7.4 "Blank"
+test vector (published by the RFC, so no private key is hidden). The same program reproduces that vector's published
+signature byte for byte. Generated here, not downloaded; no licence applies beyond this project's. The three Brainpool
+Wycheproof files under `tests/verify/vectors/wycheproof/` were fetched 2026-11-13 from commit
+`65ca494727a52944c204441c860b039e6786b99b` with their original SHA-256 recorded inside each, as the others were.

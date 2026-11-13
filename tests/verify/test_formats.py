@@ -426,8 +426,9 @@ def test_the_real_homebrew_fixture_does_not_verify_under_a_foreign_key() -> None
     assert formats.verify_jws(doc.signatures[0], doc.payload_segment, key) is False
 
 
-def test_jws_algorithms_other_than_rsa_and_ecdsa_are_unsupported_here() -> None:
-    for alg_segment, name in (("eyJhbGciOiJIUzI1NiJ9", "HS256"), ("eyJhbGciOiJFZERTQSJ9", "EdDSA")):
+def test_jws_hmac_is_unsupported_here() -> None:
+    """HS256 needs a shared secret, not a public key; EdDSA is covered by test_jws_eddsa.py."""
+    for alg_segment, name in (("eyJhbGciOiJIUzI1NiJ9", "HS256"), ("eyJhbGciOiJIUzUxMiJ9", "HS512")):
         doc = jws.parse_compact(
             alg_segment + ".e30." + base64.urlsafe_b64encode(bytes(64)).decode().rstrip("=")
         )

@@ -18,12 +18,29 @@ from typing import Any
 
 import pytest
 
-from sigwire.verify import LEGACY, MalformedInput, Outcome, dsa, ecdsa, eddsa, outcome, rsa
+from sigwire.verify import (
+    CONSUMERS,
+    LEGACY,
+    MalformedInput,
+    Outcome,
+    dsa,
+    ecdsa,
+    eddsa,
+    outcome,
+    rsa,
+)
 from sigwire.verify.hashes import lookup
 
 from .support import wycheproof
 
-CURVES = {"secp256r1": "P-256", "secp384r1": "P-384", "secp521r1": "P-521"}
+CURVES = {
+    "secp256r1": "P-256",
+    "secp384r1": "P-384",
+    "secp521r1": "P-521",
+    "brainpoolP256r1": "brainpoolP256r1",
+    "brainpoolP384r1": "brainpoolP384r1",
+    "brainpoolP512r1": "brainpoolP512r1",
+}
 HASHES = {"SHA-1": "sha1", "SHA-256": "sha256", "SHA-384": "sha384", "SHA-512": "sha512"}
 
 
@@ -43,9 +60,14 @@ def _expected(test: dict[str, Any], got: Outcome) -> None:
         "ecdsa_secp256r1_sha256_p1363_test.json",
         "ecdsa_secp384r1_sha384_p1363_test.json",
         "ecdsa_secp521r1_sha512_p1363_test.json",
+        "ecdsa_brainpoolP256r1_sha256_p1363_test.json",
+        "ecdsa_brainpoolP384r1_sha384_p1363_test.json",
+        "ecdsa_brainpoolP512r1_sha512_p1363_test.json",
     ],
 )
 def test_wycheproof_ecdsa_p1363(name: str) -> None:
+    # the Brainpool curves are in the openpgp profile and LEGACY, not in DEFAULT
+    policy = CONSUMERS["openpgp"]
     count = 0
     for group, test in wycheproof(name):
         curve = CURVES[group["publicKey"]["curve"]]
@@ -57,7 +79,9 @@ def test_wycheproof_ecdsa_p1363(name: str) -> None:
         except MalformedInput:
             got = Outcome.BAD_SIGNATURE
         else:
-            got = outcome(ecdsa.verify, curve, qx, qy, digest, r, s, hash_name=hash_name)
+            got = outcome(
+                ecdsa.verify, curve, qx, qy, digest, r, s, hash_name=hash_name, policy=policy
+            )
         _expected(test, got)
         count += 1
     assert count > 250

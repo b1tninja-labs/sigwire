@@ -11,7 +11,7 @@ apart.
 |---|---|---|---|---|
 | RSASSA-PKCS1-v1_5 | yes | 2048-bit modulus, at most 16384 | SHA-2 family | RFC 9580 section 12.4 forbids verifying with RSA under 2048 bits |
 | RSASSA-PSS | yes | 2048-bit modulus, at most 16384 | SHA-2 and SHA-3 | as above |
-| ECDSA | yes | P-256, P-384, P-521; digest at least 224 bits | SHA-2 and SHA-3 | FIPS 186-5 section 6 curves |
+| ECDSA | yes | P-256, P-384, P-521 (the `openpgp` profile and `LEGACY` add brainpoolP256r1, P384r1, P512r1); digest at least 224 bits | SHA-2 and SHA-3 | FIPS 186-5 section 6 curves |
 | Ed25519 | yes | - | SHA-512 (fixed) | RFC 8032 section 5.1 |
 | Ed448 | yes | - | SHAKE256 (fixed) | RFC 8032 section 5.2 |
 | DSA | **no** | - | - | FIPS 186-5 section 4 withdraws it for generation; RFC 9580 section 12.5 forbids verifying with it |
@@ -57,6 +57,9 @@ DSA = "dsa"
 SHA2 = frozenset({"sha224", "sha256", "sha384", "sha512", "sha512_224", "sha512_256"})
 SHA3 = frozenset({"sha3_224", "sha3_256", "sha3_384", "sha3_512"})
 NIST_CURVES = frozenset({"P-256", "P-384", "P-521"})
+# RFC 5639 section 3; RFC 9580 section 9.2 lists them for OpenPGP ECDSA. Not in FIPS 186-5, so
+# DEFAULT does not accept them; the `openpgp` consumer profile and LEGACY do.
+BRAINPOOL_CURVES = frozenset({"brainpoolP256r1", "brainpoolP384r1", "brainpoolP512r1"})
 # FIPS 186-4 section 4.2: the four (L, N) pairs, L the bit length of p and N of q.
 FIPS186_4_DSA_SIZES = frozenset({(1024, 160), (2048, 224), (2048, 256), (3072, 256)})
 RSA_WORK_BOUND = 16384
@@ -196,7 +199,7 @@ LEGACY = Policy(
             ECDSA,
             hashes=SHA2 | SHA3 | {"sha1"},
             deprecated_hashes=frozenset({"sha1"}),
-            curves=NIST_CURVES,
+            curves=NIST_CURVES | BRAINPOOL_CURVES,
             min_digest_bits=160,
         ),
         ED25519: AlgorithmPolicy(ED25519),
@@ -230,7 +233,12 @@ CONSUMERS: Mapping[str, Policy] = MappingProxyType(
             AlgorithmPolicy(
                 RSA_PKCS1V15, min_bits=2048, max_bits=RSA_WORK_BOUND, hashes=SHA2 | SHA3
             ),
-            AlgorithmPolicy(ECDSA, hashes=SHA2 | SHA3, curves=NIST_CURVES, min_digest_bits=224),
+            AlgorithmPolicy(
+                ECDSA,
+                hashes=SHA2 | SHA3,
+                curves=NIST_CURVES | BRAINPOOL_CURVES,
+                min_digest_bits=224,
+            ),
             AlgorithmPolicy(ED25519),
             AlgorithmPolicy(ED448),
             AlgorithmPolicy(DSA, allowed=False, note="RFC 9580 section 12.5"),

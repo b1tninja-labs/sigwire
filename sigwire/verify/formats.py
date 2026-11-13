@@ -377,6 +377,8 @@ _JWS_RSA = {
 }
 
 
+_JWS_OKP = frozenset({"OKP/Ed25519", "OKP/Ed448"})
+
 _JWS_ECDSA = {
     "ES256": ("P-256", "sha256"),
     "ES384": ("P-384", "sha384"),
@@ -408,6 +410,30 @@ def _verify_jws_ecdsa(
     return ecdsa.verify(curve_name, qx, qy, digest, r, s, hash_name=hash_name, policy=policy)
 
 
+def _verify_jws_eddsa(
+    signature: JwsSignature, signing_input: bytes, key: PublicKey | RsaKey, policy: Policy
+) -> bool:
+    """RFC 8037 section 3.1.2: the RFC 8032 verification over the signing input.
+
+    ``EdDSA`` takes its variant from the key's ``crv`` (section 3.1); the fully-specified ``Ed25519``
+    and ``Ed448`` of RFC 9864 section 2.2 name it themselves and the key must agree. The signature is
+    the raw EdDSA signature, 64 or 114 octets, and any other length is ``False``.
+    """
+    if not isinstance(key, PublicKey) or key.scheme != "jws" or key.algorithm not in _JWS_OKP:
+        raise MalformedInput("an EdDSA signature needs an OKP JWK from sigwire.jws.parse_jwk")
+    crv = key.fields.get("crv")
+    x = key.fields.get("x")
+    if not isinstance(x, bytes) or crv not in ("Ed25519", "Ed448"):
+        raise MalformedInput("the JWK description has no Ed25519 or Ed448 public key")
+    if signature.algorithm != "EdDSA" and signature.algorithm != crv:
+        raise MalformedInput(
+            f"{signature.algorithm} needs a {signature.algorithm} key, not {crv!r}"
+        )
+    if crv == "Ed25519":
+        return eddsa.verify_ed25519(x, signing_input, signature.signature, policy=policy)
+    return eddsa.verify_ed448(x, signing_input, signature.signature, policy=policy)
+
+
 def verify_jws(
     signature: JwsSignature,
     payload_segment: bytes | str,
@@ -416,15 +442,18 @@ def verify_jws(
     policy: Policy = DEFAULT,
 ) -> bool:
     """JWS: ``RS256/384/512`` (RFC 7518 section 3.3), ``PS256/384/512`` (section 3.5) with an RSA key,
-    ``ES256/384/512`` (section 3.4) with a JWK from :func:`sigwire.jws.parse_jwk`.
+    ``ES256/384/512`` (section 3.4) with a JWK from :func:`sigwire.jws.parse_jwk`, and EdDSA (below).
 
     ``payload_segment`` is the payload as it appears in the JWS, as for
     :meth:`JwsSignature.signing_input`. PS algorithms use the hash for MGF1 and a salt as long as
     the hash output (RFC 7518 section 3.5). Homebrew's PS512 under key ``homebrew-1`` is checked
     with ``policy=CONSUMERS["homebrew-jws"]``. ES algorithms take their curve and hash from ``alg``;
-    a signature that is not exactly 64, 96 or 132 octets is ``False``. HMAC and EdDSA algorithms
-    raise :class:`Unsupported`.
+    a signature that is not exactly 64, 96 or 132 octets is ``False``. ``EdDSA`` (RFC 8037 section
+    3.1, deprecated by RFC 9864 section 4.1.2), ``Ed25519`` and ``Ed448`` (RFC 9864 section 2.2) take
+    an OKP JWK. HMAC algorithms raise :class:`Unsupported`.
     """
+    if signature.algorithm in ("EdDSA", "Ed25519", "Ed448"):
+        return _verify_jws_eddsa(signature, signature.signing_input(payload_segment), key, policy)
     if signature.algorithm in _JWS_ECDSA:
         return _verify_jws_ecdsa(signature, signature.signing_input(payload_segment), key, policy)
     hash_name = _JWS_RSA.get(signature.algorithm)

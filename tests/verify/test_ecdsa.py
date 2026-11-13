@@ -6,8 +6,19 @@ import hashlib
 from typing import Any
 
 import pytest
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric.utils import Prehashed, decode_dss_signature
 
-from sigwire.verify import DEFAULT, LEGACY, MalformedInput, PolicyRefusal, Unsupported, ecdsa
+from sigwire.verify import (
+    CONSUMERS,
+    DEFAULT,
+    LEGACY,
+    MalformedInput,
+    PolicyRefusal,
+    Unsupported,
+    ecdsa,
+)
 
 from . import reference
 from .support import load
@@ -138,3 +149,61 @@ def test_decode_fixed_requires_exact_width() -> None:
     for size in (63, 65, 0):
         with pytest.raises(MalformedInput):
             ecdsa.decode_fixed("P-256", bytes(size))
+
+
+# ---- Brainpool (RFC 5639 section 3) ----------------------------------------------------------
+
+BRAINPOOL = [
+    (ecdsa.BRAINPOOL_P256R1, ec.BrainpoolP256R1, 256, 32),
+    (ecdsa.BRAINPOOL_P384R1, ec.BrainpoolP384R1, 384, 48),
+    (ecdsa.BRAINPOOL_P512R1, ec.BrainpoolP512R1, 512, 64),
+]
+
+
+@pytest.mark.parametrize(
+    ("c", "backend", "bits", "octets"), BRAINPOOL, ids=[c.name for c, *_ in BRAINPOOL]
+)
+def test_brainpool_constants_agree_with_the_backend_and_the_group_law(
+    c: ecdsa.Curve, backend: type[ec.EllipticCurve], bits: int, octets: int
+) -> None:
+    """The constants were typed from RFC 5639 section 3; three independent checks pin them.
+
+    G is on the curve under our p, a and b; the backend, which has its own parameters, derives
+    the same G from the scalar 1 and the same -G from n - 1 (so n is right) and refuses n itself;
+    and the reference arithmetic gives [n]G = O. The curve size and the scalar width follow.
+    """
+    assert c.p.bit_length() == bits == c.n.bit_length()
+    assert c.scalar_bytes == octets
+    assert c.contains(c.gx, c.gy)
+    one = ec.derive_private_key(1, backend()).public_key().public_numbers()
+    assert (one.x, one.y) == (c.gx, c.gy)
+    minus = ec.derive_private_key(c.n - 1, backend()).public_key().public_numbers()
+    assert (minus.x, minus.y) == (c.gx, c.p - c.gy)
+    # n is not a valid private scalar; the message differs between cryptography releases
+    with pytest.raises(ValueError):  # noqa: PT011
+        ec.derive_private_key(c.n, backend())
+    product = reference.ec_twin_multiply(c, c.n, (c.gx, c.gy, 1), 0, (c.gx, c.gy, 1))
+    assert reference.ec_affine_x(c, product) is None
+
+
+@pytest.mark.parametrize(("c", "backend", "bits", "octets"), BRAINPOOL)
+def test_brainpool_names_and_the_policies_that_accept_them(
+    c: ecdsa.Curve, backend: type[ec.EllipticCurve], bits: int, octets: int
+) -> None:
+    assert ecdsa.curve(c.name) is c
+    assert ecdsa.curve(c.name.lower()) is c
+    private = ec.derive_private_key(0x1234567 + bits, backend())
+    numbers = private.public_key().public_numbers()
+    digest = hashlib.sha256(b"brainpool").digest()
+    r, s = decode_dss_signature(private.sign(digest, ec.ECDSA(Prehashed(hashes.SHA256()))))
+    args = (c.name, numbers.x, numbers.y, digest, r, s)
+    assert ecdsa.verify(*args, hash_name="sha256", policy=CONSUMERS["openpgp"]) is True
+    assert ecdsa.verify(*args, hash_name="sha256", policy=LEGACY) is True
+    with pytest.raises(PolicyRefusal, match="brainpool"):  # not a FIPS 186-5 curve
+        ecdsa.verify(*args, hash_name="sha256")  # DEFAULT
+    # one flipped bit of the digest is a bad signature, not an error
+    bad = (c.name, numbers.x, numbers.y, bytes([digest[0] ^ 1]) + digest[1:], r, s)
+    assert ecdsa.verify(*bad, hash_name="sha256", policy=LEGACY) is False
+    # a point of another curve is not on this one
+    with pytest.raises(MalformedInput):
+        ecdsa.verify(c.name, ecdsa.P256.gx, ecdsa.P256.gy, digest, r, s, policy=LEGACY)

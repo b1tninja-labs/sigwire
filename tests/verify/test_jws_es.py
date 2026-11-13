@@ -119,7 +119,8 @@ def test_parse_jwk_describes_a_public_ec_key() -> None:
         ({k: v for k, v in A3_JWK.items() if k != "y"}, MalformedError),
         (dict(A3_JWK, crv="secp256k1"), UnsupportedError),
         (dict(A3_JWK, kty="RSA"), UnsupportedError),
-        (dict(A3_JWK, kty="OKP", crv="Ed25519"), UnsupportedError),
+        (dict(A3_JWK, kty="OKP", crv="X25519"), UnsupportedError),
+        (dict(A3_JWK, kty="oct"), UnsupportedError),
     ],
 )
 def test_parse_jwk_refusals(jwk: dict[str, object], exc: type[Exception]) -> None:
