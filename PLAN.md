@@ -34,8 +34,11 @@ or `cryptography`, and `tests/test_verify_extra.py` checks that in a fresh inter
   `1;path;sha256:nix32;narSize;refs`, references as full paths in base-name order. Confirmed by
   checking a real cache.nixos.org signature with an independent Ed25519 implementation (test oracle).
 - Guix does not sign a fingerprint: the sexp carries a hash that must equal sha256 of the narinfo text
-  above the first `Signature:`. How that hash becomes the Ed25519 input is libgcrypt's rule and was not
-  read (guile-gcrypt unreachable); `sw.guix.verify` stays open.
+  above the first `Signature:`. Berlin's signatures are not Ed25519 at all: `(sig-val (ecdsa (r) (s)))` over
+  `(data (flags rfc6979) (hash sha256 H))` with an `(ecc (curve Ed25519) (q))` key, which libgcrypt runs as
+  classical ECDSA in the Edwards group, hash shifted to 253 bits (derived from a real signature and
+  cross-checked against libgcrypt in WSL; `sw.guix.verify`, `sw.verify.edwards_ecdsa`). guile-gcrypt's
+  `hash-data->bytevector` is still unread, so only the shape a real server emits is accepted.
 - PROTOCOL.sshsig's printed example omits the `hash_algorithm` field and is not parseable by its own
   layout; test pins that.
 - Homebrew's JWS is general serialization, RFC 7797 `b64:false`, `crit:["b64"]`, kid `homebrew-1`,
@@ -112,7 +115,8 @@ A dependant takes `sigwire[verify]` as a dependency; it does not need the parser
 
 ## 5. Research to continue
 
-1. Guix: obtain guile-gcrypt `bytevector->hash-data` and a real narinfo signature; add fixture.
+1. Guix: read guile-gcrypt `bytevector->hash-data` (savannah and the codeberg mirror did not serve it on
+   2026-11-13) to decide what Guix does with other `data` shapes; bordeaux.guix.gnu.org signatures.
 2. A real `sk-` SSH signature fixture (needs a FIDO key) to pin `sk_signed_data`.
 3. Read apk-tools adb.h and apk-v3.5.scd for ADB signature blocks (`sw.apk3`).
 4. FreeBSD pkg(8) fingerprints and signature; rpm header signatures (carry OpenPGP, pgpenv).

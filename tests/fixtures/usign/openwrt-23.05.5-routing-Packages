@@ -1,0 +1,1286 @@
+Package: ahcpd
+Version: 0.53-3
+Depends: libc, ip, librt
+License: MIT
+Section: net
+Architecture: x86_64
+Installed-Size: 22596
+Filename: ahcpd_0.53-3_x86_64.ipk
+Size: 23473
+SHA256sum: 7f857e2dc762339a00ab16d838426b2f8b7d612224e2e4d38244dfc6a76a3ae7
+Description:  Ahcpd is a daemon for configuring an IPv6 network using the Ad-Hoc
+ Configuration Protocol (AHCP).  AHCP is designed for wireless mesh
+ networks, where IPv6 autoconfiguration and DHCPv6 do not work, but may
+ also be used on wired networks.
+
+Package: alfred
+Version: 2023.1-1
+Depends: libc, libnl-tiny1, librt
+License: GPL-2.0-only MIT
+Section: net
+Architecture: x86_64
+Installed-Size: 25978
+Filename: alfred_2023.1-1_x86_64.ipk
+Size: 27191
+SHA256sum: b3ec76b564a62e30e3ce8a603f88514fb08641f6bda52c2ced916fb0730ae2d8
+Description:  alfred is a user space daemon for distributing arbitrary local information
+ over the mesh/network in a decentralized fashion. This data can be anything
+ which appears to be useful - originally designed to replace the batman-adv
+ visualization (vis), you may distribute hostnames, phone books, administration
+ information, DNS information, the local weather forecast ...
+ 
+ alfred runs as daemon in the background of the system. A user may insert
+ information by using the alfred binary on the command line, or use special
+ programs to communicate with alfred (done via unix sockets). alfred then takes
+ care of distributing the local information to other alfred servers on other
+ nodes. This is done via IPv6 link-local multicast, and does not require any
+ configuration. A user can request data from alfred, and will receive the
+ information available from all alfred servers in the network.
+
+Package: babel-pinger
+Version: 0.1-1
+Depends: libc, librt
+Section: net
+Architecture: x86_64
+Installed-Size: 3760
+Filename: babel-pinger_0.1-1_x86_64.ipk
+Size: 4565
+SHA256sum: 27685444bdc85bc436b0c05e3b5bf845e6a77a5afc3607f2fae2a088d81d75d3
+Description:  Babel-pinger is a hack to export a default route into Babel for people
+ using DHCP to configure their routers rather than speaking to their
+ upstream provider with a proper routing protocol.
+
+Package: babeld
+Version: 1.13.1-1
+Depends: libc, libubus20230605, libubox20230523
+License: MIT
+Section: net
+Architecture: x86_64
+Installed-Size: 68063
+Filename: babeld_1.13.1-1_x86_64.ipk
+Size: 69264
+SHA256sum: 78d56ad01b8e609ff2052486bf85958b569ceabfc53d216c1937136bf3eb9c09
+Description:  Babel is a loop-avoiding distance-vector routing protocol for IPv6 and IPv4
+ with fast convergence properties. It is based on the ideas in DSDV, AODV and
+ Cisco's EIGRP, but is designed to work well not only in wired networks but
+ also in wireless mesh networks, and has been extended with support for
+ overlay networks. Babel is an IETF standard protocol (RFC 8966).
+
+Package: batctl-default
+Version: 2023.1-3
+Depends: libc, libnl-tiny1, librt
+Provides: batctl
+Alternatives: 200:/usr/sbin/batctl:/usr/libexec/batctl-default
+License: GPL-2.0-only ISC MIT
+Section: net
+Architecture: x86_64
+Installed-Size: 46071
+Filename: batctl-default_2023.1-3_x86_64.ipk
+Size: 47009
+SHA256sum: 913da6f5f01ad531108f28d082ab7e38f09724cfe5466dd5e6739672ebe00a20
+Description:  batctl is a more intuitive managment utility for B.A.T.M.A.N.-Advanced.
+ It is an easier method for configuring batman-adv and provides some
+ additional tools for debugging as well. This package builds
+ version 2023.1 of the user space utility.
+ Standard subcommands for configuration and online debugging are enabled.
+
+Package: batctl-full
+Version: 2023.1-3
+Depends: libc, libnl-tiny1, librt
+Provides: batctl
+Alternatives: 300:/usr/sbin/batctl:/usr/libexec/batctl-full
+License: GPL-2.0-only ISC MIT
+Section: net
+Architecture: x86_64
+Installed-Size: 53400
+Filename: batctl-full_2023.1-3_x86_64.ipk
+Size: 54467
+SHA256sum: 61781b668528a2cc2a50c88aefc728578b2c42e4740f2ae4555971994c259950
+Description:  batctl is a more intuitive managment utility for B.A.T.M.A.N.-Advanced.
+ It is an easier method for configuring batman-adv and provides some
+ additional tools for debugging as well. This package builds
+ version 2023.1 of the user space utility.
+ Subcommands for configuration, online and offline debugging are enabled.
+
+Package: batctl-tiny
+Version: 2023.1-3
+Depends: libc, libnl-tiny1, librt
+Provides: batctl
+Alternatives: 100:/usr/sbin/batctl:/usr/libexec/batctl-tiny
+License: GPL-2.0-only ISC MIT
+Section: net
+Architecture: x86_64
+Installed-Size: 15679
+Filename: batctl-tiny_2023.1-3_x86_64.ipk
+Size: 16631
+SHA256sum: 661ced6a02127e3fe8a23d7db49b43345c587f225bfeda8bbe98ec879a14be59
+Description:  batctl is a more intuitive managment utility for B.A.T.M.A.N.-Advanced.
+ It is an easier method for configuring batman-adv and provides some
+ additional tools for debugging as well. This package builds
+ version 2023.1 of the user space utility.
+ Only configuration relevant subcommands are enabled.
+
+Package: batmand
+Version: 1440-1
+Depends: libc, libpthread, kmod-tun
+License: GPL-2.0
+Section: net
+Architecture: x86_64
+Installed-Size: 43885
+Filename: batmand_1440-1_x86_64.ipk
+Size: 44765
+SHA256sum: f377b245485e181e92924ca4886859510db14ac8f24b0dca502d5fe46a63b832
+Description:  B.A.T.M.A.N. layer 3 routing daemon
+
+Package: bird1-ipv4-uci
+Version: 0.3-5
+Depends: libc, libuci20130104, uci, bird1-ipv4
+License: GPL-3.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 6836
+Filename: bird1-ipv4-uci_0.3-5_x86_64.ipk
+Size: 7869
+SHA256sum: 6438434a17caf58d840eb999485b33314492b8c61b7dc391c08d15ae52fe770f
+Description:  The BIRD UCI module (v1.6) (IPv4)
+
+Package: bird1-ipv4
+Version: 1.6.8-2
+Depends: libc, libpthread
+Conflicts: bird4
+License: GPL-2.0
+Section: net
+Architecture: x86_64
+Installed-Size: 222743
+Filename: bird1-ipv4_1.6.8-2_x86_64.ipk
+Size: 224076
+SHA256sum: 842515ca185fba7e56d7be51db8581094280df21ef261e83a7367880bb67a560
+Description:  BIRD is an internet routing daemon which manages TCP/IP routing tables
+ with support of modern routing protocols, easy to use configuration
+ interface and powerful route filtering language. It is lightweight and
+ efficient and therefore appropriate for small embedded routers.
+ 
+ This packages the legacy v1.6 branch of Bird, which splits IPv4 and IPv6
+ support into separate binaries. See also the bird2 package for the newer
+ branch which integrates support for both IP protocols in a single binary.
+ 
+ This is IPv4 version of BIRD, it supports OSPFv2, RIPv2 and BGP
+ protocols.
+ 
+ In BGP, BIRD supports communities, multiprotocol extensions, MD5
+ authentication, 32bit AS numbers and could act as a route server or a
+ route reflector. BIRD also supports multiple RIBs, multiple kernel
+ routing tables and redistribution between the protocols with a powerful
+ configuration syntax.
+ 
+
+Package: bird1-ipv6-uci
+Version: 0.3-5
+Depends: libc, libuci20130104, uci, bird1-ipv6
+License: GPL-3.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 6005
+Filename: bird1-ipv6-uci_0.3-5_x86_64.ipk
+Size: 6972
+SHA256sum: 9db4a4fe5059f2ae06a43c7fb53a9cdcd80b565a524cfde2a404f268890de56a
+Description:  The BIRD UCI module (v1.6) (IPv6)
+
+Package: bird1-ipv6
+Version: 1.6.8-2
+Depends: libc, libpthread
+Conflicts: bird6
+License: GPL-2.0
+Section: net
+Architecture: x86_64
+Installed-Size: 250293
+Filename: bird1-ipv6_1.6.8-2_x86_64.ipk
+Size: 251547
+SHA256sum: 4c453aa656a25f4c612fefdf31621095263e1f57ee37be50426ed2404037157a
+Description:  BIRD is an internet routing daemon which manages TCP/IP routing tables
+ with support of modern routing protocols, easy to use configuration
+ interface and powerful route filtering language. It is lightweight and
+ efficient and therefore appropriate for small embedded routers.
+ 
+ This packages the legacy v1.6 branch of Bird, which splits IPv4 and IPv6
+ support into separate binaries. See also the bird2 package for the newer
+ branch which integrates support for both IP protocols in a single binary.
+ 
+ This is IPv6 version of BIRD, it supports OSPFv3, RIPng and BGP
+ protocols.
+ 
+ In BGP, BIRD supports communities, multiprotocol extensions, MD5
+ authentication, 32bit AS numbers and could act as a route server or a
+ route reflector. BIRD also supports multiple RIBs, multiple kernel
+ routing tables and redistribution between the protocols with a powerful
+ configuration syntax.
+ 
+
+Package: bird1c-ipv4
+Version: 1.6.8-2
+Depends: libc, libreadline8, libncurses6, bird1-ipv4
+Conflicts: birdc4
+License: GPL-2.0
+Section: net
+Architecture: x86_64
+Installed-Size: 9030
+Filename: bird1c-ipv4_1.6.8-2_x86_64.ipk
+Size: 10268
+SHA256sum: 58ad132f4b2890eb02a27a59e944773ae7e5abf62a7d4796d41bc8ba1ecbb743
+Description:  BIRD is an internet routing daemon which manages TCP/IP routing tables
+ with support of modern routing protocols, easy to use configuration
+ interface and powerful route filtering language. It is lightweight and
+ efficient and therefore appropriate for small embedded routers.
+ 
+ This packages the legacy v1.6 branch of Bird, which splits IPv4 and IPv6
+ support into separate binaries. See also the bird2 package for the newer
+ branch which integrates support for both IP protocols in a single binary.
+ 
+ This is a BIRD command-line client. It is used to send commands to BIRD,
+ commands can perform simple actions such as enabling/disabling of
+ protocols, telling BIRD to show various information, telling it to show
+ a routing table filtered by a filter, or asking BIRD to reconfigure.
+ 
+ Unless you can't afford dependency on ncurses and readline, you
+ should install BIRD command-line client together with BIRD.
+ 
+
+Package: bird1c-ipv6
+Version: 1.6.8-2
+Depends: libc, libreadline8, libncurses6, bird1-ipv6
+Conflicts: birdc6
+License: GPL-2.0
+Section: net
+Architecture: x86_64
+Installed-Size: 9084
+Filename: bird1c-ipv6_1.6.8-2_x86_64.ipk
+Size: 10321
+SHA256sum: 092a88915eedcf4cfdd35970be5043b67e5c451dadbab13e8fbc0ebd90e690b9
+Description:  BIRD is an internet routing daemon which manages TCP/IP routing tables
+ with support of modern routing protocols, easy to use configuration
+ interface and powerful route filtering language. It is lightweight and
+ efficient and therefore appropriate for small embedded routers.
+ 
+ This packages the legacy v1.6 branch of Bird, which splits IPv4 and IPv6
+ support into separate binaries. See also the bird2 package for the newer
+ branch which integrates support for both IP protocols in a single binary.
+ 
+ This is a BIRD command-line client. It is used to send commands to BIRD,
+ commands can perform simple actions such as enabling/disabling of
+ protocols, telling BIRD to show various information, telling it to show
+ a routing table filtered by a filter, or asking BIRD to reconfigure.
+ 
+ Unless you can't afford dependency on ncurses and readline, you
+ should install BIRD command-line client together with BIRD.
+ 
+
+Package: bird1cl-ipv4
+Version: 1.6.8-2
+Depends: libc, bird1-ipv4
+Conflicts: birdcl4
+License: GPL-2.0
+Section: net
+Architecture: x86_64
+Installed-Size: 8344
+Filename: bird1cl-ipv4_1.6.8-2_x86_64.ipk
+Size: 9514
+SHA256sum: 3179419a95ac930008dead3e5fdb55e93b62b018ce5d463bb08e4ba788f0feb8
+Description:  BIRD is an internet routing daemon which manages TCP/IP routing tables
+ with support of modern routing protocols, easy to use configuration
+ interface and powerful route filtering language. It is lightweight and
+ efficient and therefore appropriate for small embedded routers.
+ 
+ This packages the legacy v1.6 branch of Bird, which splits IPv4 and IPv6
+ support into separate binaries. See also the bird2 package for the newer
+ branch which integrates support for both IP protocols in a single binary.
+ 
+ This is a BIRD lightweight command-line client. It is used to send commands to BIRD,
+ commands can perform simple actions such as enabling/disabling of
+ protocols, telling BIRD to show various information, telling it to show
+ a routing table filtered by a filter, or asking BIRD to reconfigure.
+ 
+
+Package: bird1cl-ipv6
+Version: 1.6.8-2
+Depends: libc, bird1-ipv6
+Conflicts: birdcl6
+License: GPL-2.0
+Section: net
+Architecture: x86_64
+Installed-Size: 8408
+Filename: bird1cl-ipv6_1.6.8-2_x86_64.ipk
+Size: 9579
+SHA256sum: cc7c0a89b78944ae7bbe2f019cdb492c8d106b61360b59b201711050dcf0a207
+Description:  BIRD is an internet routing daemon which manages TCP/IP routing tables
+ with support of modern routing protocols, easy to use configuration
+ interface and powerful route filtering language. It is lightweight and
+ efficient and therefore appropriate for small embedded routers.
+ 
+ This packages the legacy v1.6 branch of Bird, which splits IPv4 and IPv6
+ support into separate binaries. See also the bird2 package for the newer
+ branch which integrates support for both IP protocols in a single binary.
+ 
+ This is a BIRD lightweight command-line client. It is used to send commands to BIRD,
+ commands can perform simple actions such as enabling/disabling of
+ protocols, telling BIRD to show various information, telling it to show
+ a routing table filtered by a filter, or asking BIRD to reconfigure.
+ 
+
+Package: bird2
+Version: 2.15.1-1
+Depends: libc, libpthread
+Conflicts: bird1-ipv4, bird1-ipv6, bird4, bird6
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 397940
+Filename: bird2_2.15.1-1_x86_64.ipk
+Size: 397776
+SHA256sum: 51d6efc054b7fa8b87c8b608f8ac73e1804d90dd4488de360b5c0d25093ef9b2
+Description:  BIRD is an internet routing daemon which manages TCP/IP routing tables
+ with support of modern routing protocols, easy to use configuration
+ interface and powerful route filtering language. It is lightweight and
+ efficient and therefore appropriate for small embedded routers.
+ 
+ 
+ BIRD supports OSPFv2, RIPv2, Babel and BGP protocols for IPv4 and
+ OSPFv3, RIPng, Babel and BGP protocols for IPv6.
+ 
+ In BGP, BIRD supports communities, multiprotocol extensions, MD5
+ authentication, 32bit AS numbers and could act as a route server or a
+ route reflector. BIRD also supports multiple RIBs, multiple kernel
+ routing tables and redistribution between the protocols with a powerful
+ configuration syntax.
+ 
+ This is the 2.0 branch of Bird which integrates support for IPv4 and IPv6
+ into a single branch, and also adds support for the Babel routing protocol.
+
+Package: bird2c
+Version: 2.15.1-1
+Depends: libc, bird2, libreadline8, libncurses6
+Conflicts: bird1c-ipv4, bird1c-ipv6, birdc4, birdc6
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 9513
+Filename: bird2c_2.15.1-1_x86_64.ipk
+Size: 10625
+SHA256sum: 4f8fedb4000e21052239269fefaf602b538d8c7466bb9952410ab84eb0023976
+Description:  BIRD is an internet routing daemon which manages TCP/IP routing tables
+ with support of modern routing protocols, easy to use configuration
+ interface and powerful route filtering language. It is lightweight and
+ efficient and therefore appropriate for small embedded routers.
+ 
+ 
+ This is a BIRD command-line client. It is used to send commands to BIRD,
+ commands can perform simple actions such as enabling/disabling of
+ protocols, telling BIRD to show various information, telling it to show
+ a routing table filtered by a filter, or asking BIRD to reconfigure.
+ 
+ Unless you can't afford dependency on ncurses and readline, you
+ should install BIRD command-line client together with BIRD.
+
+Package: bird2cl
+Version: 2.15.1-1
+Depends: libc, bird2
+Conflicts: bird1cl-ipv4, bird1cl-ipv6, birdcl4, birdcl6
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 8162
+Filename: bird2cl_2.15.1-1_x86_64.ipk
+Size: 9229
+SHA256sum: a10d2c70bbc52c8cc60dadb7e11d4cdc2c009db568173078f01301df3049c85e
+Description:  BIRD is an internet routing daemon which manages TCP/IP routing tables
+ with support of modern routing protocols, easy to use configuration
+ interface and powerful route filtering language. It is lightweight and
+ efficient and therefore appropriate for small embedded routers.
+ 
+ 
+ This is a BIRD lightweight command-line client. It is used to send commands
+ to BIRD, commands can perform simple actions such as enabling/disabling of
+ protocols, telling BIRD to show various information, telling it to show
+ a routing table filtered by a filter, or asking BIRD to reconfigure.
+
+Package: bmx7-iwinfo
+Version: 7.1.1-5
+Depends: libc, bmx7, libiwinfo20230701
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 3970
+Filename: bmx7-iwinfo_7.1.1-5_x86_64.ipk
+Size: 4753
+SHA256sum: eb41e3a1c67051c57cad104ab770b0227dc1706b300e9105ef5cd8f7a057342e
+Description:  link characteristics plugin via libiwinfo (recommended!)
+
+Package: bmx7-json
+Version: 7.1.1-5
+Depends: libc, bmx7, libjson-c5
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 7730
+Filename: bmx7-json_7.1.1-5_x86_64.ipk
+Size: 8518
+SHA256sum: a5a26813bbeef19896a48bd5496913ba3f98b36f02af96928b246db3171d7fc4
+Description:  json plugin based on json-c
+
+Package: bmx7-sms
+Version: 7.1.1-5
+Depends: libc, bmx7
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 5272
+Filename: bmx7-sms_7.1.1-5_x86_64.ipk
+Size: 6004
+SHA256sum: 020af485300ec278f05c1a2900b2b6186280475b38f9187b540037bab43858c8
+Description:  sms plugin
+
+Package: bmx7-table
+Version: 7.1.1-5
+Depends: libc, bmx7, bmx7-tun
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 9403
+Filename: bmx7-table_7.1.1-5_x86_64.ipk
+Size: 10190
+SHA256sum: 951cea7af01e6d86edd2e44fc27f3c402b36d2d4682c76bd901a081c3f8ca593
+Description:  plugin to announce routes from tables via tunnels
+
+Package: bmx7-topology
+Version: 7.1.1-5
+Depends: libc, bmx7
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 4761
+Filename: bmx7-topology_7.1.1-5_x86_64.ipk
+Size: 5510
+SHA256sum: 13351bdf8f2dcfdf6371fb46bac3f7973aa03d5ef00c66b375c33aed2ef8f340
+Description:  topology plugin
+
+Package: bmx7-tun
+Version: 7.1.1-5
+Depends: libc, bmx7, kmod-ip6-tunnel, kmod-iptunnel6, kmod-tun
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 25723
+Filename: bmx7-tun_7.1.1-5_x86_64.ipk
+Size: 26457
+SHA256sum: 0b5cbec4a329ae77e1edca14114e8b7d3c218fd4353b727b7ab0c8e45113d21c
+Description:  ipip-based tunnel plugin (recommended!)
+
+Package: bmx7-uci-config
+Version: 7.1.1-5
+Depends: libc, bmx7, libuci20130104
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 8561
+Filename: bmx7-uci-config_7.1.1-5_x86_64.ipk
+Size: 9366
+SHA256sum: ec40bdc070fb716dbe4a166cd60a61f6c9a6cc09209ca3399dd16e46a3047e4b
+Description:  configuration plugin based on uci (recommended!)
+
+Package: bmx7
+Version: 7.1.1-5
+Depends: libc, zlib, libmbedtls12, libiwinfo20230701
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 171912
+Filename: bmx7_7.1.1-5_x86_64.ipk
+Size: 172811
+SHA256sum: 6132746fcaf380de6d6783b17069e74673162f2b37ab01c216bcabb6284671e8
+Description:  BMX7 routing daemon supporting securely-entrusted IPv6 (and IPv4in6) routing
+
+Package: cjdns-tests
+Version: v21.1-4
+Depends: libc, libpthread, librt
+License: GPL-3.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 330375
+Filename: cjdns-tests_v21.1-4_x86_64.ipk
+Size: 331048
+SHA256sum: d46b014bc15565eade03f591869c63b1966862e36a0b32a43cf98d058c415cfc
+Description:  cjdns test cases
+
+Package: cjdns
+Version: v21.1-4
+Depends: libc, kmod-tun, libnl-tiny1, libpthread, librt, libuci-lua, lua-bencode, dkjson, luasocket, lua-sha2
+License: GPL-3.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 384113
+Filename: cjdns_v21.1-4_x86_64.ipk
+Size: 385072
+SHA256sum: b0c930eb4f6cc9b872dbd9d5a0dfc823a8f5b44e1eef802e62230b5a67e16438
+Description:  Cjdns implements an encrypted IPv6 network using public-key cryptography for address allocation and a distributed hash table for routing. This provides near-zero-configuration networking, and prevents many of the security and scalability issues that plague existing networks.
+
+Package: hnet-full-l2tp
+Version: 2018-12-21-c4376661-1
+Depends: libc, hnetd-nossl, luci-app-hnet, ip-full, kmod-l2tp-eth, babeld, ohybridproxy, zonestitcher, miniupnpd, minimalist-pcproxy
+License: GPL-2.0-only
+Section: net
+Architecture: x86_64
+Installed-Size: 545
+Filename: hnet-full-l2tp_2018-12-21-c4376661-1_x86_64.ipk
+Size: 1389
+SHA256sum: 32b5e97aaccaba7f73512877f3ee2a67f845b0e4fc317a32ea9a16872da285fc
+Description:  HNCP Homenet metapackage (w/ L2TP)
+
+Package: hnet-full-secure
+Version: 2018-12-21-c4376661-1
+Depends: libc, hnetd-openssl, luci-app-hnet, ip, babeld, ohybridproxy, zonestitcher, miniupnpd, minimalist-pcproxy
+License: GPL-2.0-only
+Section: net
+Architecture: x86_64
+Installed-Size: 95
+Filename: hnet-full-secure_2018-12-21-c4376661-1_x86_64.ipk
+Size: 921
+SHA256sum: e56b93be832dcbf881d6135cb468835a62758f7ba883543fcc14e32839c03856
+Description:  HNCP Homenet metapackage (w/ SSL)
+
+Package: hnet-full
+Version: 2018-12-21-c4376661-1
+Depends: libc, hnetd-nossl, luci-app-hnet, ip, babeld, ohybridproxy, zonestitcher, miniupnpd, minimalist-pcproxy
+License: GPL-2.0-only
+Section: net
+Architecture: x86_64
+Installed-Size: 95
+Filename: hnet-full_2018-12-21-c4376661-1_x86_64.ipk
+Size: 908
+SHA256sum: d35c7e7f035d5c0472019d797aea3ee098e814ceee61648e8b16885a575626e3
+Description:  HNCP Homenet metapackage
+
+Package: hnetd-nossl
+Version: 2018-12-21-c4376661-1
+Depends: libc, odhcpd, odhcp6c, netifd
+License: GPL-2.0-only
+Section: net
+Architecture: x86_64
+Installed-Size: 103243
+Filename: hnetd-nossl_2018-12-21-c4376661-1_x86_64.ipk
+Size: 104314
+SHA256sum: fd96b1f4beee3991129baa107bb45f8002d5007e6818faaae6392966aff93b4c
+Description:  This package provides a daemon which implementats distributed prefix assignment
+ and service discovery for a home network consisting of multiple routers
+ connected to multiple service providers. It provides a netifd protocol "hnet"
+ for use in /etc/config/network.
+
+Package: hnetd-openssl
+Version: 2018-12-21-c4376661-1
+Depends: libc, odhcpd, odhcp6c, netifd, libopenssl3
+License: GPL-2.0-only
+Section: net
+Architecture: x86_64
+Installed-Size: 114237
+Filename: hnetd-openssl_2018-12-21-c4376661-1_x86_64.ipk
+Size: 115305
+SHA256sum: 684f95ae45ba21b3c380d2a431f8900328d1a87eeeb04585ffce744a9d2090c8
+Description:  This package provides a daemon which implementats distributed prefix assignment
+ and service discovery for a home network consisting of multiple routers
+ connected to multiple service providers. It provides a netifd protocol "hnet"
+ for use in /etc/config/network.
+
+Package: luci-app-bird1-ipv4
+Version: 0.3-5
+Depends: libc, luci-base, luci-compat, bird1-ipv4-uci
+License: GPL-3.0-or-later
+Section: luci
+Architecture: x86_64
+Installed-Size: 7424
+Filename: luci-app-bird1-ipv4_0.3-5_x86_64.ipk
+Size: 8236
+SHA256sum: 9d2984fd0233b6a7bb5b6bfb1122698b0e7be97543d9e89042262398f6516874
+Description:  LuCI support for BIRD (v1.6) (IPv4)
+
+Package: luci-app-bird1-ipv6
+Version: 0.3-5
+Depends: libc, luci-base, luci-compat, bird1-ipv6-uci
+License: GPL-3.0-or-later
+Section: luci
+Architecture: x86_64
+Installed-Size: 7469
+Filename: luci-app-bird1-ipv6_0.3-5_x86_64.ipk
+Size: 8275
+SHA256sum: 018ec01b1c60aacfa378a1d27aa6759db67b475bc538ed107f10da0dc7789185
+Description:  LuCI support for BIRD (v1.6) (IPv6)
+
+Package: luci-app-cjdns
+Version: 1.3-9
+Depends: libc, cjdns, luci-compat, luci-base
+License: GPL-3.0-or-later
+Section: luci
+Architecture: x86_64
+Installed-Size: 5671
+Filename: luci-app-cjdns_1.3-9_x86_64.ipk
+Size: 6555
+SHA256sum: f2642694a069c7eaa9b09d68eb1c18687e2ff96cfb387185741bd0a91abe1cf1
+Description:  Cjdns implements an encrypted IPv6 network using public-key cryptography for address allocation and a distributed hash table for routing. This provides near-zero-configuration networking, and prevents many of the security and scalability issues that plague existing networks.
+
+Package: luci-app-hnet
+Version: 2018-12-21-c4376661-1
+Depends: libc
+License: GPL-2.0-only
+Section: luci
+Architecture: x86_64
+Installed-Size: 56779
+Filename: luci-app-hnet_2018-12-21-c4376661-1_x86_64.ipk
+Size: 57616
+SHA256sum: 510572ec336240fdd868f4d89095917968734a062bbab3259a0791dfe7322cb4
+Description:  HNCP Homenet configuration and visualization
+
+Package: luci-app-olsrd2
+Version: 0.2.6-14
+Depends: oonf-olsrd2, luci-mod-admin-full, libc
+Section: luci
+Architecture: all
+Installed-Size: 6975
+Filename: luci-app-olsrd2_0.2.6-14_all.ipk
+Size: 7854
+SHA256sum: 3fdbe5f2304a7e4771555815bd8b77dc1e81bb6d67a49c4f555d3c53809d4a32
+Description:  OLSR2 configuration and status module
+
+Package: mcproxy
+Version: 2017-08-24-93b5ace4-9
+Depends: libc, libpthread, libstdcpp6
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 130486
+Filename: mcproxy_2017-08-24-93b5ace4-9_x86_64.ipk
+Size: 131575
+SHA256sum: 8cb6f719f63312371aa7f3c04b46410f08962e466e9334a9447d0d1be8f9a1b6
+Description:  mcproxy is a free & open source implementation of the IGMP/MLD proxy function (see  RFC 4605) for Linux systems.
+ It operates on the kernel tables for multicast routing and allows for multiple instantiations,
+ as well as dynamically changing downstream interfaces.
+
+Package: mesh11sd
+Version: 4.1.1-1
+Depends: libc
+License: GPL-2.0-or-later
+Section: net
+Architecture: all
+Installed-Size: 24094
+Filename: mesh11sd_4.1.1-1_all.ipk
+Size: 25637
+SHA256sum: 64c2a846fcbc7923544ddb4e12624d0bd6a8b0112db94636a3e6eeb1f1f79fa0
+Description:  Mesh11sd is a dynamic parameter configuration daemon for 802.11s mesh networks.
+ It was originally designed to leverage 802.11s mesh networking at Captive Portal venues.
+ This is the open source version and it enables easy and automated mesh network operation with multiple mesh nodes.
+ It allows all mesh parameters supported by the wireless driver to be set in the uci config file.
+ Settings take effect immediately without having to restart the wireless network.
+ Mesh paths are stabilised when node coverage areas overlap and rssi thresholds and tx power can be dynamically adjusted.
+ Default settings give rapid and reliable layer 2 mesh convergence.
+ Without mesh11sd, many mesh parameters cannot be set in the uci wireless config file as the mesh interface must be up before the parameters can be set.
+ Some of those that are supported, would fail to be implemented when the network is (re)started resulting in errors or dropped nodes.
+ The mesh11sd daemon can dynamically check configured parameters and set them as required.
+ In auto_config mode, upstream wan connectivity is checked (eg Internet feed) and when not present, layer 2 peer mode is autonomously enabled,
+ and when it is present, layer 3 portal mode is enabled. This allows the same simple router configuration to be used on all meshnodes in the layer 2 mesh backhaul.
+ Remote terminal sessions and remote file transfers are supported using the meshnode mac address as an identifier.
+ Simple configuration of Opportunistic Wireless Encryption (OWE) and Customer[Client] Premises Equipment (CPE) mode is supported on mesh gates.
+ OWE Transition Mode is enabled by default on mesh gates.
+ This version does not require a Captive Portal to be running.
+
+Package: minimalist-pcproxy
+Version: 2014-12-12-2d6d1b0b-7
+Depends: libc, libubox20230523
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 6392
+Filename: minimalist-pcproxy_2014-12-12-2d6d1b0b-7_x86_64.ipk
+Size: 7445
+SHA256sum: 76e1fb27fc748b2fed9ea7451b5e22c20a90503f5457cf954ca9170b79f923f3
+Description:  This package contains a daemon which can be used to forward
+ PCP (Port Control Protocol - RFC6887) requests requests to PCP remote servers.
+ 
+ In and of itself, it is not very useful, but combined with hnetd+miniupnpd
+ it allows for control of NAT forwarding and firewall pinholes from multiple
+ hops away.
+
+Package: naywatch
+Version: 1-7
+Depends: libc, owipcalc
+License: GPL-2.0-only
+Section: utils
+Architecture: all
+Installed-Size: 1943
+Filename: naywatch_1-7_all.ipk
+Size: 2853
+SHA256sum: e2d36ff15b96a29a9d6cb9fc68f856c55531fcfcbe56bb1fb7ffc0b386dfb560
+Description:  Reboots or triggers watchdog if no link-local neighbor is available.
+ 
+ Important:
+ Be careful when you do a sysupgrade. Stop naywatch first, and make
+ sure procd took control again of the watchdog.
+ You can do this using 'ubus call system watchdog'.  Status should be "running".
+
+Package: ndppd
+Version: 0.2.5-2
+Depends: libc, libstdcpp6
+License: GPL-3.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 33104
+Filename: ndppd_0.2.5-2_x86_64.ipk
+Size: 34158
+SHA256sum: 6237a25eb7c9728b2507a967d0e8b6661a8c3ce4e97c498d239762abe0ec1208
+Description:  ndppd, or NDP Proxy Daemon, is a daemon that proxies NDP (Neighbor Discovery
+ Protocol) messages between interfaces.  ndppd currently only supports Neighbor
+ Solicitation Messages and Neighbor Advertisement Messages.
+ 
+ The ndp_proxy provided by Linux doesn't support listing proxies, and only hosts
+ are supported.  No subnets.  ndppd solves this by listening for Neighbor
+ Solicitation messages on an interface, then query the internal interfaces for
+ that target IP before finally sending a Neighbor Advertisement message.
+
+Package: nodogsplash
+Version: 5.0.2-1
+Depends: libc, libpthread, libmicrohttpd-no-ssl, iptables-nft, iptables-mod-nat-extra, iptables-mod-ipopt, iptables-mod-conntrack-extra
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 47551
+Filename: nodogsplash_5.0.2-1_x86_64.ipk
+Size: 48585
+SHA256sum: 0b530b4bd01bb74fdcc95373f1c7f39e94777c38239b375c404b86aa97dd18df
+Description:  Nodogsplash is a Captive Portal that offers a simple way to
+ provide restricted access to the Internet by showing a splash
+ page to the user before Internet access is granted.
+
+Package: ohybridproxy
+Version: 2020-05-22-0dfef1eb-3
+Depends: libc, libubox20230523, mdnsd
+License: GPL-2.0-only
+Section: net
+Architecture: x86_64
+Installed-Size: 10997
+Filename: ohybridproxy_2020-05-22-0dfef1eb-3_x86_64.ipk
+Size: 11818
+SHA256sum: efb00badb6ceabb5e8e057a31698d074ed32c62f6742a56ed087c9ef21c0530a
+Description:  This package provides a statically configured daemon for translating DNS
+ requests to Multicast DNS and back again.
+
+Package: olsrd-mod-arprefresh
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 2010
+Filename: olsrd-mod-arprefresh_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 2762
+SHA256sum: c4ddbcc0af2babe8de647b65adb9242108f4c56b5a4eb2a5eef110251749ffba
+Description:  Kernel ARP cache refresh plugin
+
+Package: olsrd-mod-bmf
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd, kmod-tun
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 12292
+Filename: olsrd-mod-bmf_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 13032
+SHA256sum: 33b82a627e7469c272d4ef6754c0319683116effbb4073a21b3c4267b2aabece
+Description:  Basic multicast forwarding plugin
+
+Package: olsrd-mod-dot-draw
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 3702
+Filename: olsrd-mod-dot-draw_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 4456
+SHA256sum: cd75d829621983e96a6a44e22225c6a4a12ae15c4620847be2de9b7a7eebb174
+Description:  Dot topology information plugin
+
+Package: olsrd-mod-dyn-gw-plain
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 2321
+Filename: olsrd-mod-dyn-gw-plain_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 3067
+SHA256sum: 7a134e7c999f7be21a505b2644b6fc0767543ef26628c7155d44a2e07364f0a9
+Description:  Dynamic internet gateway plain plugin
+
+Package: olsrd-mod-dyn-gw
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 4097
+Filename: olsrd-mod-dyn-gw_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 4845
+SHA256sum: fc4fc057185c5d7b6d46800be82d12b0be555c493c552e5dbe9b23b5b86be877
+Description:  Dynamic internet gateway plugin
+
+Package: olsrd-mod-filtergw
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 2554
+Filename: olsrd-mod-filtergw_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 3293
+SHA256sum: d4d563e9039916b507aa3da65f1caca2e0e610d728db85ab0516d4ccb1d79585
+Description:  Filter Gateway plugin
+
+Package: olsrd-mod-httpinfo
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 30765
+Filename: olsrd-mod-httpinfo_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 31554
+SHA256sum: 45687dd1490ba2df9920d002ef75e51be3b4111c54c13bfcdceb8ad2af34014d
+Description:  Small informative web server plugin
+
+Package: olsrd-mod-jsoninfo
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 22498
+Filename: olsrd-mod-jsoninfo_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 23224
+SHA256sum: b1bb0cdc95844eb00dd0115108de5231a3bd461aa85ac25c5232cdac9b7a4305
+Description:  Small informative plugin with JSON output
+
+Package: olsrd-mod-mdns
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 9229
+Filename: olsrd-mod-mdns_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 9976
+SHA256sum: 6faa16a21514963275ab13c1abbe7de040eacad166fea6727d6cdc54cd209b0c
+Description:  MDNS/Zeroconf/Bonjour packet distribution
+
+Package: olsrd-mod-nameservice
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 10970
+Filename: olsrd-mod-nameservice_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 11718
+SHA256sum: 64fb3757476d2254567db5efc4e95260eb650625f76f9d72dcf04220af751a00
+Description:  Lightweight hostname resolver plugin
+
+Package: olsrd-mod-netjson
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 13142
+Filename: olsrd-mod-netjson_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 13878
+SHA256sum: 71fdd5e0c28751684a8977e9666125a3dd2d236847c46480a4725b51ba3cc4c2
+Description:  netjson plugin with JSON output
+
+Package: olsrd-mod-p2pd
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 8659
+Filename: olsrd-mod-p2pd_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 9436
+SHA256sum: 21765c5dcfcdbf78698f03969e3960d0b0853b099f133ce9b9a5e96e6cd0405a
+Description:  Peer to Peer Discovery plugin
+
+Package: olsrd-mod-pgraph
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 2925
+Filename: olsrd-mod-pgraph_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 3679
+SHA256sum: f408f55911cbd8ae077cd570627712c5d496672dcd76c0cf61d7075787e32eba
+Description:  output network topology for pgraph
+
+Package: olsrd-mod-pud
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd, libgps30
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 62359
+Filename: olsrd-mod-pud_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 63123
+SHA256sum: 15cee63a3f1ff85f17b30b9d4cfcf2a6d56017dc6dfc9006fa8dc2940d5a84c8
+Description:  Position Update Distribution plugin
+
+Package: olsrd-mod-quagga
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 6390
+Filename: olsrd-mod-quagga_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 7138
+SHA256sum: 9f0638db0226e8287b1369fd9307acc2366f875b76335fd5f33231938aa7190e
+Description:  Quagga plugin
+
+Package: olsrd-mod-secure
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 9923
+Filename: olsrd-mod-secure_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 10718
+SHA256sum: ca5140fcea1902c6d39a7e5ca1c5269f9a450c7cc663de57b1c7d711db6cbf7d
+Description:  Message signing plugin to secure routing domain
+
+Package: olsrd-mod-sgwdynspeed
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 4500
+Filename: olsrd-mod-sgwdynspeed_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 5317
+SHA256sum: 5249d2c209a9c8ebc96adef2351cd9add1346eb3d273520b5861fc4603fdac9e
+Description:  Smart Gateway dynamic speed plugin
+
+Package: olsrd-mod-txtinfo
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 14603
+Filename: olsrd-mod-txtinfo_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 15346
+SHA256sum: 25ae08544c58fcb2ef44cfe51fe842fa8f1c16b53bbb2cfa4e3aa6bcb4dd522c
+Description:  Small informative web server plugin
+
+Package: olsrd-mod-watchdog
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 1682
+Filename: olsrd-mod-watchdog_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 2419
+SHA256sum: f8741d02b375971ce870aaf22e36cefc960092ad45244cf693a0e378972550cb
+Description:  Watchdog plugin
+
+Package: olsrd-utils
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, olsrd
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 1180
+Filename: olsrd-utils_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 1924
+SHA256sum: 6e27aa1a8daac33c1b21a0017b96bb11050fe438cc4906aa3027a0b1f68d313a
+Description:  Utils for OLSRD
+
+Package: olsrd
+Version: 2023-06-12-a9b3f1ac-1
+Depends: libc, libpthread, libubus20230605, iptables, ip6tables
+License: BSD-3-Clause
+Section: net
+Architecture: x86_64
+Installed-Size: 139903
+Filename: olsrd_2023-06-12-a9b3f1ac-1_x86_64.ipk
+Size: 140852
+SHA256sum: de50ff448c5b4b2104c34658dff3249ce9a26599adbeedd71ead39fbb442a844
+Description:  OLSR (Optimized Link State Routing) daemon
+
+Package: oonf-dlep-proxy
+Version: 2022-08-25-fb15d54d
+Depends: libc, librt, libnl-tiny1, libuci20130104, oonf-init-scripts
+Section: net
+Architecture: x86_64
+Installed-Size: 182181
+Filename: oonf-dlep-proxy_2022-08-25-fb15d54d_x86_64.ipk
+Size: 183128
+SHA256sum: f671d2e131cfa701de75ceeb3760a2bf81511344f96a006eb1e1b06886b76325
+Description:  Build DLEP Radio+Router Agent
+
+Package: oonf-dlep-radio
+Version: 2022-08-25-fb15d54d
+Depends: libc, librt, libnl-tiny1, libuci20130104, oonf-init-scripts
+Section: net
+Architecture: x86_64
+Installed-Size: 176912
+Filename: oonf-dlep-radio_2022-08-25-fb15d54d_x86_64.ipk
+Size: 177791
+SHA256sum: aa7f3826bd78d12abee90d1665301f3e34697b7f57736c9c9b82f9781063b101
+Description:  Build DLEP Radio Agent
+
+Package: oonf-init-scripts
+Version: 0.9.1-r3
+Depends: libc
+Section: net
+Architecture: x86_64
+Installed-Size: 1544
+Filename: oonf-init-scripts_0.9.1-r3_x86_64.ipk
+Size: 2271
+SHA256sum: 67687e63dd603cc203dcfb2322bdfa330f268b4a2cc25e48770c4e73961a565d
+Description:  Common OONF startup scripts
+
+Package: oonf-olsrd2
+Version: 2022-08-25-1cec9b21
+Depends: libc, librt, libnl-tiny1, libuci20130104, oonf-init-scripts
+Section: net
+Architecture: x86_64
+Installed-Size: 258862
+Filename: oonf-olsrd2_2022-08-25-1cec9b21_x86_64.ipk
+Size: 259706
+SHA256sum: 63cd3d37a0401ee4f9a2e3f91cb3cb8843237b55e91a0a2711bdafe2913402a6
+Description:  Build Olsrd V2 Routing Agent
+
+Package: opennds
+Version: 10.3.1-1
+Depends: libc, libmicrohttpd-no-ssl
+Conflicts: nodogsplash
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 161908
+Filename: opennds_10.3.1-1_x86_64.ipk
+Size: 161603
+SHA256sum: cd709675bea715b8e38f79641009a6635fcb8897080407000cfea53a485741af
+Description:  openNDS (open Network Demarcation Service) is a high performance, small footprint, Captive Portal.
+ It provides a border control gateway between a public local area network and the Internet.
+ It supports all scenarios ranging from small stand alone venues through to large mesh networks with multiple portal entry points.
+ Both the client driven Captive Portal Detection method (CPD) and gateway driven Captive Portal Identification method (CPI - RFC 8910 and RFC 8908) are supported.
+ This version uses nftables.
+
+Package: pimbd
+Version: 2018-06-19-dbf4e591-4
+Depends: libc, netifd
+License: Apache-2.0
+Section: net
+Architecture: x86_64
+Installed-Size: 88413
+Filename: pimbd_2018-06-19-dbf4e591-4_x86_64.ipk
+Size: 89380
+SHA256sum: f34fb9288343b8722856086febd89c0bc6019999c278a1e9797eff2e99180473
+Description:  This package provides a daemon which implements the Protocol Independent
+ Multicast BIDIR routing protocol. Note that a routing protocol must be
+ installed and running in order for PIM to function.
+
+Package: prince
+Version: 0.4-3
+Depends: libc, libjson-c5, libpthread
+License: MIT
+Section: net
+Architecture: x86_64
+Installed-Size: 30260
+Filename: prince_0.4-3_x86_64.ipk
+Size: 31265
+SHA256sum: 9f13a2c8f78b5b37174ce19ac3c3390a9f8eda6b14a3df07713e3e0c2c605123
+Description:  Prince is an open source implementation of the PopRouting Algorithm.
+ It has been developed as a Google Summer of Code Project in collaboration with Freifunk and the University of Trento.
+ 
+ Prince fetches topology data from a Link State routing daemon (OONF, OLSR, OSPF, etc),
+ calculates the betweenness centrality using the topology and then computes the
+ the timers' optimal values using these data. At the end of the computation the timers are pushed back to the routing daemon.
+ Since v0.4 it supports both OONF and OLSRd.
+
+Package: quagga-bgpd
+Version: 1.2.4-2
+Depends: libc, quagga, quagga-libzebra
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 227765
+Filename: quagga-bgpd_1.2.4-2_x86_64.ipk
+Size: 226989
+SHA256sum: 867c087c303557b542d04027db7ea952b8f95808e3db456b6d1e3a08c8ae9ef6
+Description:  BGPv4, BGPv4+, BGPv4- routing engine
+
+Package: quagga-isisd
+Version: 1.2.4-2
+Depends: libc, quagga, quagga-libzebra
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 98613
+Filename: quagga-isisd_1.2.4-2_x86_64.ipk
+Size: 99365
+SHA256sum: 9bd6c8707ea376a98ff5f9ae7b9d3d981f938f4682dc068f04aaf071bbe2a144
+Description:  IS-IS routing engine
+
+Package: quagga-libospf
+Version: 1.2.4-2
+Depends: libc, quagga, quagga-libzebra
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 202350
+Filename: quagga-libospf_1.2.4-2_x86_64.ipk
+Size: 201918
+SHA256sum: 3b829754323854ce22926380535243cf7c16623a3415ec1a441b68091c0f1c19
+Description:  OSPF library
+
+Package: quagga-libzebra
+Version: 1.2.4-2
+Depends: libc, quagga
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 144231
+Filename: quagga-libzebra_1.2.4-2_x86_64.ipk
+Size: 144001
+SHA256sum: d80b0a5c38e24d6a3fcb4004ff894e7ccdeb511f616d2f8e9f86122749622afa
+Description:  zebra library
+
+Package: quagga-ospf6d
+Version: 1.2.4-2
+Depends: libc, quagga, quagga-libospf
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 94927
+Filename: quagga-ospf6d_1.2.4-2_x86_64.ipk
+Size: 95728
+SHA256sum: 5eab6f12ae9f5be90b31b1ec8c95f0c37c8444cafc7286001fa74047dd23bc94
+Description:  OSPFv3 routing engine
+
+Package: quagga-ospfd
+Version: 1.2.4-2
+Depends: libc, quagga, quagga-libospf
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 3480
+Filename: quagga-ospfd_1.2.4-2_x86_64.ipk
+Size: 4219
+SHA256sum: f2388a7d8e2d659fc229d7eccda30b257ee8927c8420ecc566a0e89bfc96436a
+Description:  OSPFv2 routing engine
+
+Package: quagga-ripd
+Version: 1.2.4-2
+Depends: libc, quagga, quagga-libzebra
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 38905
+Filename: quagga-ripd_1.2.4-2_x86_64.ipk
+Size: 39741
+SHA256sum: b76557c9f7f218ad5541dd12a08e989ebaea497b34a97efd7220d33af3464333
+Description:  RIP routing engine
+
+Package: quagga-ripngd
+Version: 1.2.4-2
+Depends: libc, quagga, quagga-libzebra
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 31422
+Filename: quagga-ripngd_1.2.4-2_x86_64.ipk
+Size: 32221
+SHA256sum: d5e3631be209ed2b4186b9f0f740189ba8b5f29d0493dd07d566de61630aa83b
+Description:  RIPNG routing engine
+
+Package: quagga-vtysh
+Version: 1.2.4-2
+Depends: libc, quagga, quagga-libzebra, libreadline8, libncurses6
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 122593
+Filename: quagga-vtysh_1.2.4-2_x86_64.ipk
+Size: 121490
+SHA256sum: 60d0d7773258c00efdd804644f6cdb3fba18cce73eac390952c9b247d289465e
+Description:  integrated shell for Quagga routing software
+
+Package: quagga-watchquagga
+Version: 1.2.4-2
+Depends: libc, quagga, quagga-libzebra
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 11556
+Filename: quagga-watchquagga_1.2.4-2_x86_64.ipk
+Size: 12320
+SHA256sum: ea721af7bb7259325ff3c3cb3ecfbc92b95bbe0022418cc87c3f593d4d6699e8
+Description:  Quagga watchdog
+
+Package: quagga-zebra
+Version: 1.2.4-2
+Depends: libc, quagga, quagga-libzebra
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 95661
+Filename: quagga-zebra_1.2.4-2_x86_64.ipk
+Size: 96424
+SHA256sum: 29b6007c75d8aeff50e9f2205e2e96da07c3ab1a0116963439831e52041618d8
+Description:  Zebra daemon
+
+Package: quagga
+Version: 1.2.4-2
+Depends: libc, librt
+License: GPL-2.0-or-later
+Section: net
+Architecture: x86_64
+Installed-Size: 2381
+Filename: quagga_1.2.4-2_x86_64.ipk
+Size: 3195
+SHA256sum: 5e29e8861c3b0108c709f553132cec6b5f6b5b22f4b8c36423d376b366f1456d
+Description:  A routing software package that provides TCP/IP based routing services
+ with routing protocols support such as RIPv1, RIPv2, RIPng, OSPFv2,
+ OSPFv3, BGP-4, and BGP-4+
+
+Package: vis
+Version: 2013-04-07-7710cce4-9
+Depends: libc, libpthread
+License: GPL-2.0-only
+Section: net
+Architecture: x86_64
+Installed-Size: 10817
+Filename: vis_2013-04-07-7710cce4-9_x86_64.ipk
+Size: 11622
+SHA256sum: 6fa0e4d5613b609ea66a149564ed3b6f6aae52827ad62fd37bffad5c0d7d2ad8
+Description:  visualization server for B.A.T.M.A.N. layer 3
+
+Package: zonestitcher
+Version: 2020-05-22-0dfef1eb-3
+Depends: libc, libubox20230523
+License: GPL-2.0-only
+Section: net
+Architecture: x86_64
+Installed-Size: 8782
+Filename: zonestitcher_2020-05-22-0dfef1eb-3_x86_64.ipk
+Size: 9626
+SHA256sum: d22853d07efcad4e0784b5019c86e107a4110a13b9513b7deadd4cb3d857dea4
+Description:  This package provides a statically configured daemon for translating DNS
+ requests to Multicast DNS and back again.
+

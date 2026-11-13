@@ -426,12 +426,13 @@ def test_the_real_homebrew_fixture_does_not_verify_under_a_foreign_key() -> None
     assert formats.verify_jws(doc.signatures[0], doc.payload_segment, key) is False
 
 
-def test_jws_algorithms_other_than_rsa_are_unsupported_here() -> None:
-    doc = jws.parse_compact(
-        "eyJhbGciOiJFUzI1NiJ9.e30." + base64.urlsafe_b64encode(bytes(64)).decode().rstrip("=")
-    )
-    with pytest.raises(Unsupported, match="ES256"):
-        formats.verify_jws(doc.signatures[0], doc.payload_segment, RsaPublicKey(n=3, e=3))
+def test_jws_algorithms_other_than_rsa_and_ecdsa_are_unsupported_here() -> None:
+    for alg_segment, name in (("eyJhbGciOiJIUzI1NiJ9", "HS256"), ("eyJhbGciOiJFZERTQSJ9", "EdDSA")):
+        doc = jws.parse_compact(
+            alg_segment + ".e30." + base64.urlsafe_b64encode(bytes(64)).decode().rstrip("=")
+        )
+        with pytest.raises(Unsupported, match=name):
+            formats.verify_jws(doc.signatures[0], doc.payload_segment, RsaPublicKey(n=3, e=3))
 
 
 # ---- ecdsa-sha2-nistp521: no real ssh-keygen fixture, so a synthetic one -----------------------

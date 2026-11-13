@@ -64,14 +64,16 @@ formats.verify_narinfo(info, [nix.parse_public_key(trusted)])  # one good Sig fr
 | Nix | `verify_nix`, `verify_narinfo` | Ed25519 over the narinfo fingerprint |
 | apk v2 | `verify_apk` | RSA PKCS #1 v1.5, profile `alpine-apk-v2` |
 | xbps | `verify_xbps` | RSA PKCS #1 v1.5 over SHA-256, profile `void-xbps` |
-| JWS | `verify_jws` | RS256/384/512, PS256/384/512 (Homebrew PS512, profile `homebrew-jws`) |
+| JWS | `verify_jws` | RS256/384/512, PS256/384/512 (Homebrew PS512, profile `homebrew-jws`), ES256/384/512 with a JWK from `jws.parse_jwk` |
+| Guix | `verify_guix_narinfo`, `guix_status` | Guix's own statuses; ECDSA over Edwards25519 per libgcrypt (`verify.edwards_ecdsa`) |
 
 Each returns `True`; `False` for anything wrong with the signature, or a signature made by a different
 key than the one passed; or raises one of `MalformedInput`, `Unsupported`, `PolicyRefusal`. What is real
 and what is synthetic in the evidence is stated per row in `ROADMAP.md` section 2: SSHSIG (six real
-`ssh-keygen` signatures), the Nix narinfo, minisign's global signature and RFC 7515's A.2 JWS verify
-`True` on real artifacts; signify, usign, apk, xbps, minisign's file signature and Homebrew PS512 verify
-`True` only on synthetic signatures, because the real messages or keys are not stored.
+`ssh-keygen` signatures), the Nix narinfo, the OpenBSD `SHA256.sig`, an OpenWrt `Packages.sig`, an Alpine
+package, a Void package, the minisign 0.12 release, a Guix narinfo and RFC 7515's A.2, A.3 and A.4 JWS verify
+`True` on real artifacts (see `tests/fixtures/SOURCES.md`); legacy `Ed` minisign, apk `RSA256`/`RSA512`, JWS
+ES384 and Homebrew PS512 verify `True` only on synthetic signatures.
 
 ### The seam underneath
 

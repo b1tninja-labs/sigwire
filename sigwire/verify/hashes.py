@@ -6,8 +6,11 @@ because `hashlib` does not provide it. Verified erratum 5154 against RFC 8017 co
 beside `sha224WithRSAEncryption` in Appendix A.2.4 (it said SHA-256); it does not touch the Note 1
 table, whose SHA-224 prefix already ends in OID arc `.4`, so nothing here changes.
 
-SHA-3 has no row in that table, so the SHA-3 entries carry no prefix and RSASSA-PKCS1-v1_5 refuses
-them as unsupported; RSASSA-PSS, ECDSA and DSA need no prefix and accept them.
+SHA-3 has no row in that table. RFC 9580 section 9.5, Table 24 (read through rfclib on 2026-11-13)
+gives the DigestInfo prefixes of SHA3-256 (OID 2.16.840.1.101.3.4.2.8) and SHA3-512 (.10) for OpenPGP's
+RSASSA-PKCS1-v1_5, and `tests/verify/test_hashes.py` checks both against what OpenSSL signs. SHA3-224 and
+SHA3-384 still carry no prefix, so RSASSA-PKCS1-v1_5 refuses them as unsupported; RSASSA-PSS, ECDSA and
+DSA need no prefix and accept every SHA-3 size.
 
 RIPEMD-160 (OpenPGP hash 3, MacPorts `.rmd160`) is only available when the local OpenSSL still
 ships its legacy provider, so `lookup("ripemd160")` raises `Unsupported` where `hashlib` cannot
@@ -51,9 +54,9 @@ _TABLE: dict[str, tuple[int, bytes | None]] = {
     "sha512_224": (28, _prefix("302d300d06096086480165030402050500041c")),
     "sha512_256": (32, _prefix("3031300d060960864801650304020605000420")),
     "sha3_224": (28, None),
-    "sha3_256": (32, None),
+    "sha3_256": (32, _prefix("3031300d060960864801650304020805000420")),  # RFC 9580 Table 24
     "sha3_384": (48, None),
-    "sha3_512": (64, None),
+    "sha3_512": (64, _prefix("3051300d060960864801650304020a05000440")),  # RFC 9580 Table 24
     "ripemd160": (20, None),
 }
 

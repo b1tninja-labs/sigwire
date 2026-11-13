@@ -11,6 +11,14 @@ All fetched or generated 2026-11-13. Public keys and signatures only; no private
 | `minisign/bare.pub`, `minisign/minisign.pub` | Key string from the minisign README ("Verification of Official Releases"); `minisign.pub` adds the comment line minisign writes (constructed). | ISC |
 | `usign/1035ac73cc4e59e3`, `usign/b5043e70f9a75cde` | https://raw.githubusercontent.com/openwrt/keyring/master/usign/ (commit fbae29d7, 2024-11-01) | repository declares no licence; public key material |
 | `usign/Packages.sig` | https://downloads.openwrt.org/releases/23.05.5/packages/x86_64/base/Packages.sig | OpenWrt artifact; one signature line |
+| `signify/openbsd-7.8-amd64-SHA256.sig` | Whole file (2324 bytes, a `signify -e` signature over its own text) from https://cdn.openbsd.org/pub/OpenBSD/7.8/amd64/SHA256.sig, fetched 2026-11-13; verifies under `signify/openbsd-78-base.pub` | OpenBSD release artifact; a list of file digests, no copyrightable code; OpenBSD src is ISC/BSD |
+| `usign/openwrt-23.05.5-routing-Packages`, `usign/openwrt-23.05.5-routing-Packages.sig` | https://downloads.openwrt.org/releases/23.05.5/packages/x86_64/routing/Packages (45659 bytes) and `Packages.sig`, fetched 2026-11-13; verifies under `usign/b5043e70f9a75cde` | OpenWrt feed metadata; the feed is built from packages under their own licences (the index only lists them), OpenWrt itself is GPL-2.0-only |
+| `apk/alpine-release-3.20.10-r0.apk` | https://dl-cdn.alpinelinux.org/alpine/v3.20/main/x86_64/alpine-release-3.20.10-r0.apk (2052 bytes), fetched 2026-11-13; `.PKGINFO` says `license = MIT` | MIT |
+| `apk/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub` | https://git.alpinelinux.org/aports/plain/main/alpine-keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub (aports `main/alpine-keys`, last commit b9f23bec on 2026-11-13; `APKBUILD` says `license="MIT"`), fetched 2026-11-13 | MIT; public key |
+| `xbps/void-force-stage-unstage-0.1_2.x86_64.xbps`, `...xbps.sig2` | https://repo-default.voidlinux.org/current/ (512 bytes each; the package was last modified 2024-02-09), fetched 2026-11-13 | Void packages, BSD-2-Clause (`void-packages` COPYING) |
+| `xbps/repo-key-60ae0cd6f0951780bc93467a89afa32d.plist` | https://raw.githubusercontent.com/void-linux/void-packages/master/common/repo-keys/60:ae:0c:d6:f0:95:17:80:bc:93:46:7a:89:af:a3:2d.plist (file last changed in commit dc8ee0cb, 2020-04-01), fetched 2026-11-13; the colons are not kept in the file name because Windows forbids them | BSD-2-Clause; public key |
+| `minisign/minisign-0.12.tar.gz`, `minisign/minisign-0.12.tar.gz.minisig` | https://github.com/jedisct1/minisign/releases/download/0.12/ (21808 and 315 bytes), fetched 2026-11-13; prehashed (`ED`) | ISC |
+| `guix/lv2toweb-0.4.narinfo` | https://ci.guix.gnu.org/w9biixcc3fa8j5bzxmgs25r9h05kmgnj.narinfo (a GET; a HEAD answers 404), fetched 2026-11-13; signed by `berlin.guix.gnu.org` with ECDSA over Edwards25519 | public substitute metadata |
 | `nix/gdb.narinfo` | https://cache.nixos.org/000b7g0nqi237818s99w3x0by5m3iakf.narinfo | public cache metadata |
 | `guix/berlin.guix.gnu.org.pub` | https://git.savannah.gnu.org/cgit/guix.git/plain/etc/substitutes/berlin.guix.gnu.org.pub | GPL-3.0-or-later project; one public key |
 | `jws/homebrew-shape.json` | Protected header, `kid` and padded signature copied from the tail of https://formulae.brew.sh/api/formula.jws.json; the payload is **replaced** by a synthetic string, so this signature does not verify. | BSD-2-Clause (Homebrew); shape only |
@@ -18,13 +26,19 @@ All fetched or generated 2026-11-13. Public keys and signatures only; no private
 Inline in tests: RFC 7515 A.2 compact JWS and RFC 4716 section 3.6 key (RFC text), the SSHSIG example
 from PROTOCOL.sshsig, the Nix default key string from `globals.hh`.
 
-What each fixture can verify (`tests/verify/test_formats.py`): the `ssh/` signatures, `nix/gdb.narinfo`
-with the published `cache.nixos.org-1` key, and the global signature of the minisign `.minisig` are
-complete real artifacts and verify `True`. `signify/SHA256.sig.head`, `usign/Packages.sig` and the
-minisign file signature lack the file they sign, and `jws/homebrew-shape.json` has a replaced payload
-and no key, so none of those verifies `True`; the tests use throwaway keys for the signature path and
-pin that the real ones are `False` for other input. The RFC 7515 A.2 compact JWS in `test_pkg_and_jws.py`
-is real, with its published key.
+What each fixture can verify (`tests/verify/test_formats.py`, `test_real_artifacts.py`, `test_guix.py`,
+`test_jws_es.py`): the `ssh/` signatures, `nix/gdb.narinfo` with the published `cache.nixos.org-1` key,
+the OpenBSD `SHA256.sig`, the OpenWrt `routing/Packages`, the Alpine apk, the Void package, the minisign
+0.12 source tarball and the Guix narinfo are complete real artifacts and verify `True` under their
+published keys. Three artifacts remain partial: `minisign/minisign-0.12-linux.tar.gz.minisig` (global
+signature only, the tarball is 271 KB and not stored), `signify/SHA256.sig.head` and `usign/Packages.sig`
+(the two-line heads kept by the first pass, now superseded by the complete files), and
+`jws/homebrew-shape.json` (replaced payload, no key). The RFC 7515 A.2 compact JWS in
+`test_pkg_and_jws.py` and the A.3 and A.4 ES256 and ES512 signatures in `test_jws_es.py` are real, with
+their published public keys (the private `d` members the RFC prints are not copied).
+
+The fixtures whose signed bytes are text are marked `binary` in `.gitattributes`: a signature would otherwise stop
+verifying on a Windows checkout with `core.autocrlf=true`.
 
 Vectors for `sigwire.verify` are under `tests/verify/vectors/` (RFC 8032 and RFC 6979 extracts, and
 Wycheproof files with their source URL, commit and original SHA-256 inside each file, licence in

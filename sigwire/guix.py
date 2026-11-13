@@ -12,10 +12,12 @@ S-expression::
 
 What the signature covers is two steps: the signed *data* is a hash sexp, and Guix compares that
 hash with ``sha256`` of the narinfo text above the first ``Signature:`` (``narinfo-sha256``),
-refusing a narinfo that lacks StorePath, NarHash or References there. The cryptographic input to
-Ed25519 given that data sexp is libgcrypt's, set by guile-gcrypt's ``bytevector->hash-data``,
-which this pass could not fetch; ``GuixSignature.data`` is therefore exposed as parsed and the
-rule for turning it into bytes stays an open row (ROADMAP ``sw.guix.verify``).
+refusing a narinfo that lacks StorePath, NarHash or References there. ``valid-signature?`` in
+``guix/pki.scm`` then hands the signature, the data sexp and the key to libgcrypt unchanged
+(``(verify signature data public-key)``), so the cryptographic rule is libgcrypt's. For the
+signatures berlin.guix.gnu.org and bordeaux produce (``(flags rfc6979)``, ``ecdsa``, curve
+``Ed25519``) it is ECDSA over the Edwards25519 group, not EdDSA; ``sigwire.verify.edwards_ecdsa``
+states it and ``sigwire.verify.formats.verify_guix_narinfo`` applies it. This module only describes.
 """
 
 from __future__ import annotations
@@ -89,6 +91,8 @@ class GuixSignature(Signature):
     public_key: PublicKey
     host_name: str | None = None
     version: int | None = None
+    #: the atoms of ``(data (flags ...))``, e.g. ``("rfc6979",)``; empty when there is no flags list
+    data_flags: tuple[str, ...] = ()
 
 
 def parse_signature(data: bytes | str, *, host_name: str | None = None) -> GuixSignature:
@@ -123,6 +127,8 @@ def parse_signature(data: bytes | str, *, host_name: str | None = None) -> GuixS
         and isinstance(hashed[2], Atom)
     ):
         data_hash = (hashed[1].text(), hashed[2].value)
+    flags = sexp.find(signed, "flags")
+    data_flags = tuple(item.text() for item in flags[1:] if isinstance(item, Atom)) if flags else ()
     fields: dict[str, bytes | int | str] = {"r": parts["r"], "s": parts["s"]}
     if alg == "eddsa" and (len(parts["r"]) != 32 or len(parts["s"]) != 32):
         raise MalformedError("eddsa r and s are 32 bytes each")
@@ -133,15 +139,16 @@ def parse_signature(data: bytes | str, *, host_name: str | None = None) -> GuixS
         hash_algorithm=data_hash[0] if data_hash else None,
         signature=parts["r"] + parts["s"],
         recipe=(
-            "libgcrypt signs the (data ...) sexp; Guix requires its hash to equal "
-            "sha256(narinfo text above the first 'Signature:'); byte-level input to Ed25519 "
-            "is OPEN (sw.guix.verify)"
+            "libgcrypt checks the (data ...) sexp; Guix requires its hash to equal "
+            "sha256(narinfo text above the first 'Signature:'). Berlin's signatures are ECDSA over "
+            "Edwards25519 with (flags rfc6979): see sigwire.verify.edwards_ecdsa"
         ),
         fields=fields,
         data=signed,
         data_hash=data_hash,
         public_key=key,
         host_name=host_name,
+        data_flags=data_flags,
     )
 
 

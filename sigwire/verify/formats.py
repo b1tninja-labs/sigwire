@@ -20,8 +20,9 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Iterable
-from typing import Protocol
+from typing import Literal, Protocol
 
+from .. import guix
 from ..apk import ApkSignature
 from ..jws import JwsSignature
 from ..minisign import MinisignSignature
@@ -30,12 +31,14 @@ from ..nix import NarInfo, NixSignature
 from ..signify import SignifySignature
 from ..ssh import SshPublicKey, SshSignature
 from ..usign import UsignSignature
-from . import ecdsa, eddsa, rsa
+from . import ecdsa, eddsa, edwards_ecdsa, rsa
 from .errors import MalformedInput, Unsupported
 from .policy import CONSUMERS, DEFAULT, Policy
 
 __all__ = [
+    "guix_status",
     "verify_apk",
+    "verify_guix_narinfo",
     "verify_jws",
     "verify_minisign",
     "verify_minisign_global",
@@ -58,7 +61,7 @@ class RsaKey(Protocol):
     def e(self) -> int: ...
 
 
-def _field_bytes(key: PublicKey, name: str, scheme: str) -> bytes:
+def _field_bytes(key: PublicKey | Signature, name: str, scheme: str) -> bytes:
     if key.scheme != scheme:
         raise MalformedInput(f"expected a {scheme} key, got a {key.scheme} key")
     value = key.fields.get(name)
@@ -181,6 +184,58 @@ def verify_narinfo(info: NarInfo, trusted: Iterable[PublicKey]) -> bool:
             if key.key_id == signature.key_id and verify_nix(key, info, signature):
                 return True
     return False
+
+
+# ---- Guix -------------------------------------------------------------------------------------
+
+GuixStatus = Literal["valid-signature", "invalid-signature", "hash-mismatch", "unauthorized-key"]
+
+
+def guix_status(
+    signature: guix.GuixSignature, digest: bytes, acl: Iterable[PublicKey]
+) -> GuixStatus:
+    """Guix's own verdict (``%signature-status`` in guix/pki.scm) for one signature.
+
+    ``digest`` is ``sha256`` of the narinfo text above ``Signature:``
+    (:func:`sigwire.guix.signed_narinfo_digest`) and ``acl`` the public keys the caller authorises.
+    The order is Guix's: a key not in ``acl`` is ``unauthorized-key`` (keys are compared as
+    canonical S-expressions), then a signed hash that differs from ``digest`` is ``hash-mismatch``,
+    then the signature itself is ``valid-signature`` or ``invalid-signature``. Guix's fifth status,
+    ``corrupt-signature``, is the parser's :class:`sigwire.errors.MalformedError`. Only what a real
+    substitute server emits is implemented: ``(flags rfc6979)``, ``(hash sha256 ...)`` and an
+    ``ecdsa`` ``sig-val`` over curve ``Ed25519``; anything else raises :class:`Unsupported`.
+    """
+    subject = signature.public_key.fields["canonical"]
+    if not any(key.fields.get("canonical") == subject for key in acl):
+        return "unauthorized-key"
+    if signature.data_hash is None:
+        raise Unsupported("the signed data is not (data (hash <algorithm> <digest>))")
+    algorithm, signed = signature.data_hash
+    if signed != digest:
+        return "hash-mismatch"
+    if signature.data_flags != ("rfc6979",) or algorithm != "sha256":
+        raise Unsupported("only (data (flags rfc6979) (hash sha256 ...)) is implemented")
+    if signature.algorithm != "ecdsa/Ed25519":
+        raise Unsupported(f"Guix signature algorithm {signature.algorithm!r} is not implemented")
+    q = _field_bytes(signature.public_key, "q", "guix")
+    r = int.from_bytes(_field_bytes(signature, "r", "guix"), "big")
+    s = int.from_bytes(_field_bytes(signature, "s", "guix"), "big")
+    ok = edwards_ecdsa.verify_ecdsa_ed25519(q, signed, r, s)
+    return "valid-signature" if ok else "invalid-signature"
+
+
+def verify_guix_narinfo(narinfo: str | bytes, acl: Iterable[PublicKey]) -> bool:
+    """True when the narinfo's ``Signature:`` is valid under a key in ``acl`` (Guix's ``valid-narinfo?``).
+
+    Parses the field, hashes the text above it and asks :func:`guix_status`; every other status is
+    False. A narinfo without a ``Signature:`` field, or that does not sign StorePath, NarHash and
+    References, raises the parser's :class:`sigwire.errors.MalformedError`.
+    """
+    _, digest = guix.signed_narinfo_digest(narinfo)
+    text = narinfo if isinstance(narinfo, str) else narinfo.decode("utf-8")
+    line = text[text.index("Signature:") + len("Signature:") :].partition("\n")[0]
+    signature = guix.parse_narinfo_signature(line)
+    return guix_status(signature, digest, acl) == "valid-signature"
 
 
 # ---- SSHSIG -----------------------------------------------------------------------------------
@@ -319,6 +374,37 @@ _JWS_RSA = {
 }
 
 
+_JWS_ECDSA = {
+    "ES256": ("P-256", "sha256"),
+    "ES384": ("P-384", "sha384"),
+    "ES512": ("P-521", "sha512"),
+}
+
+
+def _verify_jws_ecdsa(
+    signature: JwsSignature, signing_input: bytes, key: PublicKey | RsaKey, policy: Policy
+) -> bool:
+    """RFC 7518 section 3.4: ``R || S`` fixed width, the curve and hash fixed by ``alg``."""
+    curve_name, hash_name = _JWS_ECDSA[signature.algorithm]
+    if not isinstance(key, PublicKey) or key.scheme != "jws":
+        raise MalformedInput(
+            "an ES256/384/512 signature needs a JWK key from sigwire.jws.parse_jwk"
+        )
+    if key.fields.get("crv") != curve_name:
+        raise MalformedInput(
+            f"{signature.algorithm} needs a {curve_name} key, not {key.fields.get('crv')!r}"
+        )
+    qx, qy = key.fields.get("x"), key.fields.get("y")
+    if not isinstance(qx, int) or not isinstance(qy, int):
+        raise MalformedInput("the JWK description has no x and y")
+    try:
+        r, s = ecdsa.decode_fixed(curve_name, signature.signature)
+    except MalformedInput:
+        return False  # section 3.4: a signature of the wrong length "has failed" validation
+    digest = hashlib.new(hash_name, signing_input).digest()
+    return ecdsa.verify(curve_name, qx, qy, digest, r, s, hash_name=hash_name, policy=policy)
+
+
 def verify_jws(
     signature: JwsSignature,
     payload_segment: bytes | str,
@@ -326,14 +412,18 @@ def verify_jws(
     *,
     policy: Policy = DEFAULT,
 ) -> bool:
-    """JWS with an RSA key: ``RS256/384/512`` (RFC 7518 section 3.3) and ``PS256/384/512`` (section 3.5).
+    """JWS: ``RS256/384/512`` (RFC 7518 section 3.3), ``PS256/384/512`` (section 3.5) with an RSA key,
+    ``ES256/384/512`` (section 3.4) with a JWK from :func:`sigwire.jws.parse_jwk`.
 
     ``payload_segment`` is the payload as it appears in the JWS, as for
     :meth:`JwsSignature.signing_input`. PS algorithms use the hash for MGF1 and a salt as long as
     the hash output (RFC 7518 section 3.5). Homebrew's PS512 under key ``homebrew-1`` is checked
-    with ``policy=CONSUMERS["homebrew-jws"]``. HMAC, ECDSA and EdDSA algorithms raise
-    :class:`Unsupported`.
+    with ``policy=CONSUMERS["homebrew-jws"]``. ES algorithms take their curve and hash from ``alg``;
+    a signature that is not exactly 64, 96 or 132 octets is ``False``. HMAC and EdDSA algorithms
+    raise :class:`Unsupported`.
     """
+    if signature.algorithm in _JWS_ECDSA:
+        return _verify_jws_ecdsa(signature, signature.signing_input(payload_segment), key, policy)
     hash_name = _JWS_RSA.get(signature.algorithm)
     if hash_name is None:
         raise Unsupported(f"JWS algorithm {signature.algorithm!r} is not verified here")

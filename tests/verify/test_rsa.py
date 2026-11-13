@@ -11,7 +11,16 @@ import hashlib
 
 import pytest
 
-from sigwire.verify import LEGACY, MalformedInput, Outcome, PolicyRefusal, Unsupported, outcome, rsa
+from sigwire.verify import (
+    CONSUMERS,
+    LEGACY,
+    MalformedInput,
+    Outcome,
+    PolicyRefusal,
+    Unsupported,
+    outcome,
+    rsa,
+)
 from sigwire.verify.hashes import lookup
 
 from . import reference
@@ -121,10 +130,39 @@ def test_policy_refuses_small_keys_and_sha1_but_legacy_admits_them() -> None:
         rsa.verify_pkcs1v15(key.n, key.e, MESSAGE, key.sign_pkcs1v15(MESSAGE, "sha1"), "sha1")
 
 
+@pytest.mark.parametrize("hash_name", ["sha3_256", "sha3_512"])
+def test_sha3_digestinfo_of_rfc9580_table_24_is_what_openssl_signs(hash_name: str) -> None:
+    """The prefixes come from RFC 9580 section 9.5, Table 24; OpenSSL, through `cryptography`, is the
+    independent signer that accepts or refuses them."""
+    from cryptography.hazmat.primitives import hashes as backend_hashes
+    from cryptography.hazmat.primitives.asymmetric import padding
+    from cryptography.hazmat.primitives.asymmetric import rsa as backend_rsa
+
+    private = backend_rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    numbers = private.public_key().public_numbers()
+    factory = {"sha3_256": backend_hashes.SHA3_256, "sha3_512": backend_hashes.SHA3_512}[hash_name]
+    signature = private.sign(MESSAGE, padding.PKCS1v15(), factory())
+    openpgp = CONSUMERS["openpgp"]  # the DEFAULT policy accepts SHA-2 only under PKCS #1 v1.5
+    assert (
+        rsa.verify_pkcs1v15(numbers.n, numbers.e, MESSAGE, signature, hash_name, policy=openpgp)
+        is True
+    )
+    assert (
+        rsa.verify_pkcs1v15(
+            numbers.n, numbers.e, MESSAGE + b"x", signature, hash_name, policy=openpgp
+        )
+        is False
+    )
+    with pytest.raises(PolicyRefusal):
+        rsa.verify_pkcs1v15(numbers.n, numbers.e, MESSAGE, signature, hash_name)
+
+
 def test_hashes_without_a_digestinfo_are_unsupported() -> None:
     key = rsa_key()
     with pytest.raises(Unsupported):
-        rsa.verify_pkcs1v15(key.n, key.e, MESSAGE, bytes(key.k), "sha3_256")
+        rsa.verify_pkcs1v15(key.n, key.e, MESSAGE, bytes(key.k), "sha3_224")
+    with pytest.raises(Unsupported):
+        rsa.verify_pkcs1v15(key.n, key.e, MESSAGE, bytes(key.k), "sha3_384")
     with pytest.raises(Unsupported):
         rsa.verify_pkcs1v15(key.n, key.e, MESSAGE, bytes(key.k), "sha-999")
 

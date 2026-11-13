@@ -20,7 +20,7 @@ from typing import Any
 from ._codec import b64url_decode, utf8
 from .errors import LimitError, MalformedError, UnsupportedError
 from .limits import MAX_JSON_DEPTH, MAX_JWS, MAX_JWS_SIGNATURES
-from .model import Signature
+from .model import PublicKey, Signature
 
 SCHEME = "jws"
 _HASH = {
@@ -31,6 +31,8 @@ _HASH = {
     "EdDSA": None,
 }  # fmt: skip
 _UNDERSTOOD_CRIT = frozenset({"b64"})
+#: RFC 7518 section 6.2.1.1 and section 6.2.1.2: the full coordinate size in octets per curve
+_EC_COORDINATE_OCTETS = {"P-256": 32, "P-384": 48, "P-521": 66}
 
 
 def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -234,4 +236,44 @@ def parse_json(data: str | bytes, *, max_size: int = MAX_JWS) -> Jws:
         payload_segment=segment,
         payload_sha256=hashlib.sha256(payload).hexdigest(),
         signatures=tuple(sigs),
+    )
+
+
+def parse_jwk(data: str | bytes, *, max_size: int = MAX_JWS) -> PublicKey:
+    """Describe a JWK that is an Elliptic Curve public key (RFC 7518 section 6.2.1).
+
+    ``kty`` must be ``EC`` with ``crv`` one of ``P-256``, ``P-384`` or ``P-521``, and ``x`` and
+    ``y`` the base64url of a coordinate at the curve's full size (section 6.2.1.2: 66 octets for
+    ``P-521``). A JWK carrying ``d`` is a private key and is refused: this library verifies and
+    holds no secrets. Other key types are :class:`UnsupportedError`. A ``kid`` becomes ``key_id``.
+    """
+    if len(data) > max_size:
+        raise LimitError(f"JWK is {len(data)} bytes, limit is {max_size}")
+    obj = _loads(data, "JWK")
+    if not isinstance(obj, dict):
+        raise MalformedError("a JWK is a JSON object")
+    kty = obj.get("kty")
+    if kty != "EC":
+        raise UnsupportedError(f"JWK key type {kty!r}: only EC public keys are described")
+    if "d" in obj:
+        raise MalformedError("the JWK holds a private key (d); give the public parameters only")
+    crv = obj.get("crv")
+    if crv not in _EC_COORDINATE_OCTETS:
+        raise UnsupportedError(f"JWK curve {crv!r}")
+    width = _EC_COORDINATE_OCTETS[crv]
+    coordinates: dict[str, bytes | int | str] = {"crv": crv}
+    for name in ("x", "y"):
+        text = obj.get(name)
+        if not isinstance(text, str):
+            raise MalformedError(f"an EC JWK needs a string {name} (RFC 7518 section 6.2.1)")
+        raw = b64url_decode(text, what=f"JWK {name}")
+        if len(raw) != width:
+            raise MalformedError(f"JWK {name} is {len(raw)} octets, {crv} needs {width}")
+        coordinates[name] = int.from_bytes(raw, "big")
+    kid = obj.get("kid")
+    return PublicKey(
+        scheme=SCHEME,
+        algorithm=f"EC/{crv}",
+        key_id=kid if isinstance(kid, str) else None,
+        fields=coordinates,
     )

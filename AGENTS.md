@@ -43,8 +43,12 @@ All five must pass (mypy is strict, tests included). Never run a formatter from 
 4. **The seam stays self-contained.** Every module of `sigwire/verify/` except `formats.py` imports only
    the standard library, `cryptography` and itself, with no relative import above the subpackage.
    `formats.py` is the one module that imports the parse layer.
-5. **No new pure-Python arithmetic.** `tests/verify/reference.py` is the first pass's pure-Python verifier,
-   kept as a test oracle. It is not shipped and must not grow.
+5. **No new pure-Python arithmetic**, except where the backend has no primitive.
+   `tests/verify/reference.py` is the first pass's pure-Python verifier, kept as a test oracle. It is not
+   shipped and must not grow. The one exception in the package is `sigwire/verify/edwards_ecdsa.py`: Guix
+   signs with libgcrypt's ECDSA over the Edwards25519 group, which `cryptography` does not offer. It
+   handles public data only and is pinned against libgcrypt itself (`tests/verify/test_guix_gcrypt.py`).
+   A second exception needs the same reason, in writing.
 6. **Verify only.** No signing, no key generation, no secrets in the package. Tests may perform
    private-key operations over throwaway or seeded keys (`tests/verify/support.py`, `cryptography`) to
    build negative and synthetic cases.

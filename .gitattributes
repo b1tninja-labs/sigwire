@@ -1,0 +1,9 @@
+# Signed bytes: a signature over a text file stops verifying if a checkout rewrites its line endings.
+tests/fixtures/signify/openbsd-7.8-amd64-SHA256.sig binary
+tests/fixtures/usign/openwrt-23.05.5-routing-Packages binary
+tests/fixtures/usign/openwrt-23.05.5-routing-Packages.sig binary
+tests/fixtures/minisign/minisign-0.12.tar.gz binary
+tests/fixtures/minisign/minisign-0.12.tar.gz.minisig binary
+tests/fixtures/guix/lv2toweb-0.4.narinfo binary
+tests/fixtures/apk/* binary
+tests/fixtures/xbps/* binary
