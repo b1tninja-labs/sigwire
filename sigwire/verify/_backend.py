@@ -10,19 +10,29 @@ sigwire.verify has already decided is worth computing on.
 
 Every digest is computed by `hashlib` (or supplied by the caller) and handed over as `Prehashed`, so
 one code path serves `prehashed=True` and `False` alike and the backend never chooses a hash.
+
+ML-DSA is newer than the declared floor of the extra: `cryptography` 46 has no
+`cryptography.hazmat.primitives.asymmetric.mldsa`, 47 has the module but refuses ML-DSA-44 at key
+load, and 48 is the first release that verifies it. The module is therefore imported lazily, inside
+`mldsa44`, so `sigwire.verify` still imports on the floor, and every way of lacking it is one
+`Unsupported` naming 48.0.0 and the version installed.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Protocol
 
+import cryptography
 from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes as backend_hashes
 from cryptography.hazmat.primitives.asymmetric.utils import Prehashed
 
-from .errors import Unsupported
+from .errors import MalformedInput, Unsupported
 
-__all__ = ["backend_hash", "prehashed", "run"]
+__all__ = ["MLDSA_MINIMUM_BACKEND", "backend_hash", "mldsa44", "prehashed", "run"]
+
+MLDSA_MINIMUM_BACKEND = "48.0.0"
 
 _HASHES: dict[str, Callable[[], backend_hashes.HashAlgorithm]] = {
     "md5": backend_hashes.MD5,
@@ -60,4 +70,43 @@ def run(verify: Callable[[], None]) -> bool:
         return False
     except UnsupportedAlgorithm as exc:
         raise Unsupported(f"the cryptography backend refused: {exc}") from exc
+    return True
+
+
+class _MLDSAPublicKey(Protocol):
+    def verify(self, signature: bytes, data: bytes, context: bytes | None = None) -> None: ...
+
+
+def _mldsa_unsupported(detail: str) -> Unsupported:
+    return Unsupported(
+        f"ML-DSA-44 needs cryptography {MLDSA_MINIMUM_BACKEND} or newer; the installed "
+        f"cryptography {cryptography.__version__} {detail}"
+    )
+
+
+def mldsa44(public_key: bytes, signature: bytes, message: bytes, context: bytes) -> bool:
+    """Call the backend's ML-DSA-44 verify: True when it returns, False on `InvalidSignature`.
+
+    The caller has already checked every length; a backend without ML-DSA-44 is `Unsupported`.
+    """
+    try:
+        from cryptography.hazmat.primitives.asymmetric import (  # type: ignore[attr-defined, unused-ignore]
+            mldsa,
+        )
+    except ImportError as exc:
+        raise _mldsa_unsupported("has no ML-DSA module") from exc
+    try:
+        key: _MLDSAPublicKey = mldsa.MLDSA44PublicKey.from_public_bytes(public_key)
+    except UnsupportedAlgorithm as exc:
+        raise _mldsa_unsupported(f"refused it: {exc}") from exc
+    except ValueError as exc:
+        raise MalformedInput(f"the backend refused this ML-DSA-44 public key: {exc}") from exc
+    try:
+        key.verify(signature, message, context)
+    except InvalidSignature:
+        return False
+    except UnsupportedAlgorithm as exc:
+        raise _mldsa_unsupported(f"refused it: {exc}") from exc
+    except ValueError as exc:
+        raise MalformedInput(f"the backend refused this ML-DSA-44 input: {exc}") from exc
     return True

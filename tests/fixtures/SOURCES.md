@@ -74,3 +74,5 @@ test vector (published by the RFC, so no private key is hidden). The same progra
 signature byte for byte. Generated here, not downloaded; no licence applies beyond this project's. The three Brainpool
 Wycheproof files under `tests/verify/vectors/wycheproof/` were fetched 2026-11-13 from commit
 `65ca494727a52944c204441c860b039e6786b99b` with their original SHA-256 recorded inside each, as the others were.
+`tests/verify/vectors/wycheproof/mldsa_44_verify_test.json` (`testvectors_v1/`, the same commit, Apache-2.0) was added
+2026-11-14 with its original SHA-256 recorded inside and its `publicKeyDer` copies removed.

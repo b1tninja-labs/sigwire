@@ -31,20 +31,28 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e ".[dev]"
+      # `.[dev]` resolves the latest cryptography, which verifies ML-DSA-44: its tests must run, not skip.
       - run: python -m pytest -q --cov
+        env:
+          SIGWIRE_REQUIRE_MLDSA: "1"
       # Asserts stripped: a check guarded by assert is unguarded in production.
       - run: python -O -m pytest -q
+        env:
+          SIGWIRE_REQUIRE_MLDSA: "1"
 
   backend-floor:
     # Row sw.verify.backend.floor: the declared floor of the verify extra is only honest if the
     # suite passes on it. Each entry installs that exact cryptography release over a bare
     # `pytest` (not the dev extra, which pins the floor from above) and runs the whole suite.
     # tests/verify/test_backend_floor.py keeps pyproject's floor inside this list.
+    # 48.0.0 is the first release whose backend verifies ML-DSA-44 (row sw.verify.seam.mldsa44.backend,
+    # measured 2026-11-14): on it and on the latest, SIGWIRE_REQUIRE_MLDSA=1 makes the ML-DSA tests fail
+    # instead of skipping; on older entries they skip and the Unsupported test runs.
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        cryptography: ["40.0.2", "41.0.7", "42.0.8", "43.0.3", "46.0.7", "latest"]
+        cryptography: ["40.0.2", "41.0.7", "42.0.8", "43.0.3", "46.0.7", "48.0.0", "latest"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +66,8 @@ jobs:
         run: python -m pip install cryptography
       - run: python -c "import cryptography; print(cryptography.__version__)"
       - run: python -m pytest -q
+        env:
+          SIGWIRE_REQUIRE_MLDSA: ${{ (matrix.cryptography == '48.0.0' || matrix.cryptography == 'latest') && '1' || '' }}
 
   base-install:
     # The base install has no dependency: the parsers import without cryptography, and the

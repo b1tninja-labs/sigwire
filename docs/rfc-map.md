@@ -2,7 +2,8 @@
 
 Read through rfclib on 2026-11-13; statuses from `info()`. The verification seam (`sigwire/verify/`,
 written as the standalone sigprim and merged on 2026-11-13) was read on 2026-11-12 with the same tools and
-for the NIST documents from the files named below; its rows are marked.
+for the NIST documents from the files named below; its rows are marked. FIPS 204 (ML-DSA-44) was added
+to the seam on 2026-11-14 and read that day, as its bullet below says.
 
 | Document | Status | Used for | Sections read | Errata checked |
 |---|---|---|---|---|
@@ -30,6 +31,19 @@ for the NIST documents from the files named below; its rows are marked.
   corpus text (`D:\code\nistlibrary\data\corpus\fips186-5.txt`, PDF sha256 `fbb9c7c2...140c5`). Label:
   *read*, sections 4, 6.4.2, 7.7. ECDSA verification section 6.4.2; EdDSA section 7.7; DSA status
   section 4.
+- **FIPS 204** (ML-DSA, 2024-08, final): <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf>, read
+  2026-11-14 through the primarysource MCP nist corpus (doc_id `fips204`, PDF sha256
+  `57239b9f84c03227eda3ca0991204dc7764c79af9ce2e6824eda774918d46b6b`). Label: *read*, sections 3.6.2,
+  4 (Table 2), 5.2, 5.3 (Algorithm 3), for `sigwire.verify.mldsa.verify_mldsa44` (pure ML-DSA-44 only;
+  HashML-DSA, ML-DSA-65 and ML-DSA-87 are not offered). Section 3.6.2: the length checks (verification
+  returns false when the public key or signature length differs), which is why a wrong-length signature
+  is `False` here (a wrong-length key is `MalformedInput`, the seam's rule for keys). Table 2: the
+  ML-DSA-44 sizes (public key 1312 octets, signature 2420). Section 5.2 footnote 4: the context is the
+  empty string by default. Section 5.3 Algorithm 3: a context longer than 255 octets returns an error
+  indication (`MalformedInput` here), and M' is prefixed with 0, the context length and the context.
+  Corpus caveat: the corpus's extracted heading tree files Table 2 under a mis-extracted "5" heading
+  (lines 1174-1179) where the printed document has it in section 4 "Parameter Sets", and the table's text
+  extraction shifts its rows by one. Errata: primarysource has no NIST errata tool, so FIPS 204 errata were not checked through it.
 - **NIST SP 800-186**: <https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-186.pdf>,
   nistlibrary corpus (PDF sha256 `53c7cf33...8f78432`). Label: *read*, sections 3.2.1.3-3.2.1.5 and
   appendix D.1.1.1, D.1.1.2, D.1.3.1, D.1.3.2. The curve hex in `sigwire/verify/ecdsa.py` was copied from
@@ -48,6 +62,9 @@ for the NIST documents from the files named below; its rows are marked.
   `65ca494727a52944c204441c860b039e6786b99b`; LICENSE fetched raw and confirmed Apache License 2.0
   (copied to `tests/verify/vectors/wycheproof/LICENSE`); the repository has no NOTICE file. Each vendored
   file records its source URL and the sha256 of the original; only PEM/DER/JWK copies of keys were removed.
+  `mldsa_44_verify_test.json` (`testvectors_v1/`, same commit, original sha256
+  `f70759c95146ff3057ae9708438f6e8d25ba822e3af11d2e87bb20d9a9c39d0e`, 180 tests: 77 valid, 103 invalid)
+  was added 2026-11-14 for `verify_mldsa44`, with its `publicKeyDer` copies removed.
 
 ## Errata of the seam's documents (verified), and what each does to the code
 

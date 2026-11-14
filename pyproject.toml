@@ -5,12 +5,12 @@ build-backend = "hatchling.build"
 [project]
 name = "sigwire"
 dynamic = ["version"]
-description = "Parse and describe lightweight signature and key formats (SSHSIG, signify, minisign, usign, Nix and Guix substitute signatures, apk and xbps signatures, Homebrew JWS), and with the [verify] extra verify them: RSA, ECDSA, Ed25519 over a stated policy"
+description = "Parse and describe lightweight signature and key formats (SSHSIG, signify, minisign, usign, Nix and Guix substitute signatures, apk and xbps signatures, Homebrew JWS), and with the [verify] extra verify them: RSA, ECDSA, Ed25519, ML-DSA-44 over a stated policy"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"
 authors = [{ name = "Justin Capella" }]
-keywords = ["sshsig", "signify", "minisign", "usign", "nix", "guix", "jws", "signatures", "supply-chain", "verify", "rsa", "ecdsa", "ed25519"]
+keywords = ["sshsig", "signify", "minisign", "usign", "nix", "guix", "jws", "signatures", "supply-chain", "verify", "rsa", "ecdsa", "ed25519", "ml-dsa"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
   "Intended Audience :: Developers",
