@@ -80,4 +80,5 @@ Wycheproof files under `tests/verify/vectors/wycheproof/` were fetched 2026-11-1
 `65ca494727a52944c204441c860b039e6786b99b` with their original SHA-256 recorded inside each, as the others were.
 `tests/verify/vectors/wycheproof/mldsa_44_verify_test.json` (`testvectors_v1/`, the same commit, Apache-2.0) was added
 2026-11-14 with its original SHA-256 recorded inside and its `publicKeyDer` copies removed.
+`tests/verify/vectors/wycheproof/mldsa_65_verify_test.json` and `mldsa_87_verify_test.json` (`testvectors_v1/`, the same commit, Apache-2.0) were added the same day, each with its original SHA-256 recorded inside and its `publicKeyDer` copies removed.
 `ssh/p521.pub` and `ssh/p521.sig` were generated 2026-11-14 with OpenSSH 10.3p1 (`ssh-keygen -t ecdsa -b 521`, `ssh-keygen -Y sign -n git`) in WSL archlinux over `ssh/msg.txt`; `ssh-keygen -Y check-novalidate` and `-Y verify` accept them. Throwaway key, private half discarded; ours (Apache-2.0).

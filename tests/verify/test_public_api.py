@@ -25,6 +25,8 @@ SURFACE = [
     ("eddsa", "verify_ed25519", "RFC 8032"),
     ("eddsa", "verify_ed448", "RFC 8032"),
     ("mldsa", "verify_mldsa44", "FIPS 204"),
+    ("mldsa", "verify_mldsa65", "FIPS 204"),
+    ("mldsa", "verify_mldsa87", "FIPS 204"),
     ("dsa", "verify", "FIPS 186-4"),
 ]
 PACKAGE_DIR = pathlib.Path(package.__file__).resolve().parent

@@ -14,7 +14,7 @@ one code path serves `prehashed=True` and `False` alike and the backend never ch
 ML-DSA is newer than the declared floor of the extra: `cryptography` 46 has no
 `cryptography.hazmat.primitives.asymmetric.mldsa`, 47 has the module but refuses ML-DSA-44 at key
 load, and 48 is the first release that verifies it. The module is therefore imported lazily, inside
-`mldsa44`, so `sigwire.verify` still imports on the floor, and every way of lacking it is one
+`mldsa`, so `sigwire.verify` still imports on the floor, and every way of lacking it is one
 `Unsupported` naming 48.0.0 and the version installed.
 """
 
@@ -30,7 +30,7 @@ from cryptography.hazmat.primitives.asymmetric.utils import Prehashed
 
 from .errors import MalformedInput, Unsupported
 
-__all__ = ["MLDSA_MINIMUM_BACKEND", "backend_hash", "mldsa44", "prehashed", "run"]
+__all__ = ["MLDSA_MINIMUM_BACKEND", "backend_hash", "mldsa", "prehashed", "run"]
 
 MLDSA_MINIMUM_BACKEND = "48.0.0"
 
@@ -77,36 +77,43 @@ class _MLDSAPublicKey(Protocol):
     def verify(self, signature: bytes, data: bytes, context: bytes | None = None) -> None: ...
 
 
-def _mldsa_unsupported(detail: str) -> Unsupported:
+def _mldsa_unsupported(parameter_set: str, detail: str) -> Unsupported:
     return Unsupported(
-        f"ML-DSA-44 needs cryptography {MLDSA_MINIMUM_BACKEND} or newer; the installed "
+        f"{parameter_set} needs cryptography {MLDSA_MINIMUM_BACKEND} or newer; the installed "
         f"cryptography {cryptography.__version__} {detail}"
     )
 
 
-def mldsa44(public_key: bytes, signature: bytes, message: bytes, context: bytes) -> bool:
-    """Call the backend's ML-DSA-44 verify: True when it returns, False on `InvalidSignature`.
+def mldsa(
+    parameter_set: str, public_key: bytes, signature: bytes, message: bytes, context: bytes
+) -> bool:
+    """Call the backend's verify for `parameter_set` ("ML-DSA-44", "ML-DSA-65" or "ML-DSA-87").
 
-    The caller has already checked every length; a backend without ML-DSA-44 is `Unsupported`.
+    True when it returns, False on `InvalidSignature`. The caller has already checked every length;
+    a backend without that parameter set is `Unsupported`.
     """
     try:
         from cryptography.hazmat.primitives.asymmetric import (  # type: ignore[attr-defined, unused-ignore]
-            mldsa,
+            mldsa as backend_mldsa,
         )
     except ImportError as exc:
-        raise _mldsa_unsupported("has no ML-DSA module") from exc
+        raise _mldsa_unsupported(parameter_set, "has no ML-DSA module") from exc
+    class_name = "MLDSA" + parameter_set.rsplit("-", 1)[1] + "PublicKey"
+    backend_class = getattr(backend_mldsa, class_name, None)
+    if backend_class is None:
+        raise _mldsa_unsupported(parameter_set, f"has no {class_name}")
     try:
-        key: _MLDSAPublicKey = mldsa.MLDSA44PublicKey.from_public_bytes(public_key)
+        key: _MLDSAPublicKey = backend_class.from_public_bytes(public_key)
     except UnsupportedAlgorithm as exc:
-        raise _mldsa_unsupported(f"refused it: {exc}") from exc
+        raise _mldsa_unsupported(parameter_set, f"refused it: {exc}") from exc
     except ValueError as exc:
-        raise MalformedInput(f"the backend refused this ML-DSA-44 public key: {exc}") from exc
+        raise MalformedInput(f"the backend refused this {parameter_set} public key: {exc}") from exc
     try:
         key.verify(signature, message, context)
     except InvalidSignature:
         return False
     except UnsupportedAlgorithm as exc:
-        raise _mldsa_unsupported(f"refused it: {exc}") from exc
+        raise _mldsa_unsupported(parameter_set, f"refused it: {exc}") from exc
     except ValueError as exc:
-        raise MalformedInput(f"the backend refused this ML-DSA-44 input: {exc}") from exc
+        raise MalformedInput(f"the backend refused this {parameter_set} input: {exc}") from exc
     return True

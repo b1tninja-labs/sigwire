@@ -44,8 +44,8 @@ what comes next, `docs/rfc-map.md` and `docs/specs.md` for sources.
 standalone `sigprim`, whose name is retired and was never published. The parse layer never imports it,
 so the base install keeps `dependencies = []`; importing it without `cryptography` raises an
 `ImportError` that says `pip install "sigwire[verify]"`. The extra is `cryptography>=46.0.7`, the
-release the suite was run against (the floor is a row in `ROADMAP.md`). Pure ML-DSA-44 (FIPS 204,
-`mldsa.verify_mldsa44`) needs `cryptography>=48.0.0` at runtime, the first release whose backend offers it;
+release the suite was run against (the floor is a row in `ROADMAP.md`). Pure ML-DSA (FIPS 204, `mldsa.verify_mldsa44`,
+`verify_mldsa65` and `verify_mldsa87`) needs `cryptography>=48.0.0` at runtime, the first release whose backend offers it;
 on an older backend it raises `Unsupported` naming 48.0.0, and the declared floor is unchanged.
 
 ```python
@@ -95,6 +95,7 @@ ecdsa.decode_fixed("P-256", raw64)  # IEEE P1363 r || s
 eddsa.verify_ed25519(public_32, message, signature_64)
 eddsa.verify_ed448(public_57, message, signature_114)
 mldsa.verify_mldsa44(public_1312, message, signature_2420, context=b"")  # cryptography >= 48.0.0
+mldsa.verify_mldsa65(public_1952, message, signature_3309)  # and verify_mldsa87: 2592 and 4627
 dsa.verify(p, q, g, y, digest, r, s, policy=LEGACY)  # refused by default
 outcome(rsa.verify_pss, n, e, m, sig, "sha256")  # -> Outcome
 ```
@@ -121,7 +122,7 @@ suite compares the backend against, and must not grow.
 | Ed25519 / Ed448 | cofactorless (the backend's equation; RFC 8032 permits it); small-order public keys refused; non-canonical R or A rejected; S < L | `tests/verify/test_eddsa.py` |
 | Ed25519 mixed-order keys | accepted, as RFC 8032 accepts them; all 21 Wycheproof "acceptable" mixed-order cases verify | `tests/verify/test_wycheproof.py::test_wycheproof_eddsa` |
 | DSA | refused by default (RFC 9580 section 12.5, FIPS 186-5 section 4); `LEGACY` accepts the four FIPS 186-4 section 4.2 (L, N) pairs | `tests/verify/test_dsa.py` |
-| ML-DSA-44 | pure ML-DSA-44 only (no HashML-DSA, ML-DSA-65 or ML-DSA-87), in `DEFAULT` and `LEGACY` as `ml-dsa-44`; a wrong-length key or a context over 255 octets is `MalformedInput`, a wrong-length signature `False` (FIPS 204 sections 3.6.2, 5.3); needs `cryptography>=48.0.0`, else `Unsupported` | `tests/verify/test_mldsa.py` |
+| ML-DSA-44, -65, -87 | pure ML-DSA only (no HashML-DSA), in `DEFAULT` and `LEGACY` as `ml-dsa-44`, `ml-dsa-65` and `ml-dsa-87`; keys of 1312, 1952 and 2592 octets and signatures of 2420, 3309 and 4627; a wrong-length key or a context over 255 octets is `MalformedInput`, a wrong-length signature `False` (FIPS 204 sections 3.6.2, 5.3); needs `cryptography>=48.0.0`, else `Unsupported` | `tests/verify/test_mldsa.py` |
 
 Consumer profiles (`sigwire.verify.CONSUMERS`): `openpgp` (RFC 9580 sections 9.5, 12.4, 12.5),
 `alpine-apk-v2` (RSA PKCS #1 v1.5 >= 2048, SHA-1 deprecated, SHA-256 or SHA-512; the SHA-512 cell comes

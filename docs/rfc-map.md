@@ -39,8 +39,9 @@ to the seam on 2026-11-14 and read that day, as its bullet below says.
 - **FIPS 204** (ML-DSA, 2024-08, final): <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf>, read
   2026-11-14 through the primarysource MCP nist corpus (doc_id `fips204`, PDF sha256
   `57239b9f84c03227eda3ca0991204dc7764c79af9ce2e6824eda774918d46b6b`). Label: *read*, sections 3.6.2,
-  4 (Table 2), 5.2, 5.3 (Algorithm 3), for `sigwire.verify.mldsa.verify_mldsa44` (pure ML-DSA-44 only;
-  HashML-DSA, ML-DSA-65 and ML-DSA-87 are not offered). Section 3.6.2: the length checks (verification
+  4 (Table 2), 5.2, 5.3 (Algorithm 3), for `sigwire.verify.mldsa.verify_mldsa44` (pure ML-DSA only;
+  HashML-DSA is not offered; ML-DSA-65 and ML-DSA-87 were added 2026-11-14 with Table 2's sizes,
+  public key 1952 and 2592 octets, signature 3309 and 4627). Section 3.6.2: the length checks (verification
   returns false when the public key or signature length differs), which is why a wrong-length signature
   is `False` here (a wrong-length key is `MalformedInput`, the seam's rule for keys). Table 2: the
   ML-DSA-44 sizes (public key 1312 octets, signature 2420). Section 5.2 footnote 4: the context is the
@@ -76,6 +77,11 @@ to the seam on 2026-11-14 and read that day, as its bullet below says.
   `mldsa_44_verify_test.json` (`testvectors_v1/`, same commit, original sha256
   `f70759c95146ff3057ae9708438f6e8d25ba822e3af11d2e87bb20d9a9c39d0e`, 180 tests: 77 valid, 103 invalid)
   was added 2026-11-14 for `verify_mldsa44`, with its `publicKeyDer` copies removed.
+  `mldsa_65_verify_test.json` (original sha256
+  `1ca235f61928421a173a171780beb00264ae9155dc33c52a11e1766cc7979034`, 210 tests: 79 valid, 131 invalid)
+  and `mldsa_87_verify_test.json` (original sha256
+  `54adffe10f6dad7941ffd97f77ad4e5c85cb3a54d44cf5ce1c95cb1757b9ba14`, 241 tests: 71 valid, 170 invalid)
+  were added the same day for `verify_mldsa65` and `verify_mldsa87`, the same way.
 
 ## Errata of the seam's documents (verified), and what each does to the code
 

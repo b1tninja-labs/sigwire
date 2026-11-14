@@ -14,7 +14,7 @@ apart.
 | ECDSA | yes | P-256, P-384, P-521 (the `openpgp` profile and `LEGACY` add brainpoolP256r1, P384r1, P512r1); digest at least 224 bits | SHA-2 and SHA-3 | FIPS 186-5 section 6 curves |
 | Ed25519 | yes | - | SHA-512 (fixed) | RFC 8032 section 5.1 |
 | Ed448 | yes | - | SHAKE256 (fixed) | RFC 8032 section 5.2 |
-| ML-DSA-44 | yes | - | fixed by the scheme | FIPS 204 section 5.3 (pure ML-DSA only) |
+| ML-DSA-44, -65, -87 | yes | - | fixed by the scheme | FIPS 204 section 5.3 (pure ML-DSA only) |
 | DSA | **no** | - | - | FIPS 186-5 section 4 withdraws it for generation; RFC 9580 section 12.5 forbids verifying with it |
 
 The 16384-bit ceiling is a work bound, not a security claim: modular exponentiation in pure Python
@@ -43,6 +43,8 @@ __all__ = [
     "ED25519",
     "LEGACY",
     "ML_DSA_44",
+    "ML_DSA_65",
+    "ML_DSA_87",
     "RSA_PKCS1V15",
     "RSA_PSS",
     "AlgorithmPolicy",
@@ -56,6 +58,8 @@ ED25519 = "ed25519"
 ED448 = "ed448"
 DSA = "dsa"
 ML_DSA_44 = "ml-dsa-44"
+ML_DSA_65 = "ml-dsa-65"
+ML_DSA_87 = "ml-dsa-87"
 
 SHA2 = frozenset({"sha224", "sha256", "sha384", "sha512", "sha512_224", "sha512_256"})
 SHA3 = frozenset({"sha3_224", "sha3_256", "sha3_384", "sha3_512"})
@@ -191,6 +195,8 @@ DEFAULT = Policy(
         ED25519: AlgorithmPolicy(ED25519),
         ED448: AlgorithmPolicy(ED448),
         ML_DSA_44: AlgorithmPolicy(ML_DSA_44),
+        ML_DSA_65: AlgorithmPolicy(ML_DSA_65),
+        ML_DSA_87: AlgorithmPolicy(ML_DSA_87),
         DSA: AlgorithmPolicy(
             DSA,
             allowed=False,
@@ -229,6 +235,8 @@ LEGACY = Policy(
         ED25519: AlgorithmPolicy(ED25519),
         ED448: AlgorithmPolicy(ED448),
         ML_DSA_44: AlgorithmPolicy(ML_DSA_44),
+        ML_DSA_65: AlgorithmPolicy(ML_DSA_65),
+        ML_DSA_87: AlgorithmPolicy(ML_DSA_87),
         DSA: AlgorithmPolicy(
             DSA,
             hashes=SHA2 | {"sha1"},
