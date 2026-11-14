@@ -1,0 +1,15 @@
+{
+  "repo": "https://github.com/dvsekhvalnov/jose-jwt",
+  "commit": "20abc4ebf916e1e36586d67609c17d045af1d503",
+  "commit_date": "2026-03-26T17:55:28Z",
+  "path": "UnitTests/TestSuite.cs (test DecodeES384); key from UnitTests/ecc384.p12 (CN=ecc384-test), public half only",
+  "licence": "MIT, Copyright (c) 2014-2024 dvsekhvalnov",
+  "fetched": "2026-11-14",
+  "compact": "eyJhbGciOiJFUzM4NCIsImN0eSI6InRleHRcL3BsYWluIn0.eyJoZWxsbyI6ICJ3b3JsZCJ9.jVTHd9T0fIQDJLNvAq3LPpgj_npXtWb64FfEK8Sm65Nr9q2goUWASrM9jv3h-71UrP4cBpM3on3yN--o6B-Tl6bscVUfpm1swPp94f7XD9VYLEjGMjQOaozr13iBZJCY",
+  "jwk": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "Rpfcsz4AT-hyQDpLW9HogAeJlyoNlA-FXdcHA4h8DmXyz8BF1JFYO94hfy4e2q9P",
+    "y": "vcrEHpk1FnqrBLwqRwIJwb8Rb7ROBm6Z8JPLLZjstZzo3-OURJTdsDmVLMtTVUs3"
+  }
+}

@@ -25,6 +25,41 @@
       "url": "https://raw.githubusercontent.com/sigstore/sigstore-conformance/006d1d9e395b3d8e840612eb846a54b33e36eac0/test/assets/bundle-verify/dsse-invalid-sig_fail/bundle.sigstore.json",
       "sha256": "e759d9a6d80e10c29f4e75436d69a5cf8dfa7bbf4036e8777277d8db356a0a66",
       "size": 11747
+    },
+    "conformance-rekor2-happy-path.sigstore.json": {
+      "url": "https://raw.githubusercontent.com/sigstore/sigstore-conformance/006d1d9e395b3d8e840612eb846a54b33e36eac0/test/assets/bundle-verify/rekor2-happy-path/bundle.sigstore.json",
+      "sha256": "3a5ce62cee2653969be846a41e8332eae82c633cdfafe6db48b10e60939518dd",
+      "size": 10123
+    },
+    "conformance-rekor2-dsse-happy-path.sigstore.json": {
+      "url": "https://raw.githubusercontent.com/sigstore/sigstore-conformance/006d1d9e395b3d8e840612eb846a54b33e36eac0/test/assets/bundle-verify/rekor2-dsse-happy-path/bundle.sigstore.json",
+      "sha256": "56e79ba9f94a34aba285769574c456601f38beeaa48a3acb67f8d5db706f9420",
+      "size": 11153
+    },
+    "conformance-rekor2-checkpoint-cosigned.sigstore.json": {
+      "url": "https://raw.githubusercontent.com/sigstore/sigstore-conformance/006d1d9e395b3d8e840612eb846a54b33e36eac0/test/assets/bundle-verify/rekor2-checkpoint-cosigned/bundle.sigstore.json",
+      "sha256": "7520a9f513beaacc464a203711bcf7123a99107de489a35a4214dc4427912809",
+      "size": 10252
+    },
+    "conformance-rekor2-checkpoint-multiple-cosigs.sigstore.json": {
+      "url": "https://raw.githubusercontent.com/sigstore/sigstore-conformance/006d1d9e395b3d8e840612eb846a54b33e36eac0/test/assets/bundle-verify/rekor2-checkpoint-multiple-cosigs/bundle.sigstore.json",
+      "sha256": "379400c21048d47c6b34aadc333a1657230e7f20c46fe5d80921a4617d2665d3",
+      "size": 10387
+    },
+    "conformance-rekor2-checkpoint-two-sigs-cosigned.sigstore.json": {
+      "url": "https://raw.githubusercontent.com/sigstore/sigstore-conformance/006d1d9e395b3d8e840612eb846a54b33e36eac0/test/assets/bundle-verify/rekor2-checkpoint-two-sigs-cosigned/bundle.sigstore.json",
+      "sha256": "926517a32ae102bf610c06940f64d4949dc903788b300f0f73adbe0f387b065f",
+      "size": 10395
+    },
+    "conformance-rekor2-no-inclusion-proof_fail.sigstore.json": {
+      "url": "https://raw.githubusercontent.com/sigstore/sigstore-conformance/006d1d9e395b3d8e840612eb846a54b33e36eac0/test/assets/bundle-verify/rekor2-no-inclusion-proof_fail/bundle.sigstore.json",
+      "sha256": "58afaf553cd3d2e79e0e21a9b16726b40c860e19d6336476c1e7a2572b6dc89d",
+      "size": 9354
+    },
+    "conformance-rekor2-timestamp-with-incorrect-time_fail.sigstore.json": {
+      "url": "https://raw.githubusercontent.com/sigstore/sigstore-conformance/006d1d9e395b3d8e840612eb846a54b33e36eac0/test/assets/bundle-verify/rekor2-timestamp-with-incorrect-time_fail/bundle.sigstore.json",
+      "sha256": "05760ee7e01ac29033029cf68d4b390ddbce41766761baf25620b8230f10ab03",
+      "size": 10580
     }
   }
 }

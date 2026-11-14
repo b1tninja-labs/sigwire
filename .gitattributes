@@ -7,3 +7,6 @@ tests/fixtures/minisign/minisign-0.12.tar.gz.minisig binary
 tests/fixtures/guix/lv2toweb-0.4.narinfo binary
 tests/fixtures/apk/* binary
 tests/fixtures/xbps/* binary
+tests/fixtures/ssh/* binary
+tests/fixtures/homebrew/* binary
+tests/fixtures/jws/* binary
