@@ -21,6 +21,9 @@ The checks, in the order an attacker meets them, all made here before the backen
 2. r and s lie in [1, n-1] (FIPS 186-5 section 6.4.2 step 1); s = 0 is the classic forgery;
 3. the digest is non-empty and, when its hash is named, exactly that hash's length.
 
+`decompress` turns a SEC 1 compressed point (`02` or `03` followed by x) into (x, y) for callers that
+hold a key in that form: the encoding checks are made here and the square root is the backend's.
+
 High s is accepted. FIPS 186-5 does not require low s, and both (r, s) and (r, n - s) verify; a
 caller that needs one canonical signature per message (a ledger, a transparency log) must impose
 that itself.
@@ -48,6 +51,7 @@ __all__ = [
     "curve",
     "decode_der",
     "decode_fixed",
+    "decompress",
     "verify",
 ]
 
@@ -339,6 +343,50 @@ _BACKEND_CURVES: dict[str, type[ec.EllipticCurve]] = {
     "brainpoolP384r1": ec.BrainpoolP384R1,
     "brainpoolP512r1": ec.BrainpoolP512R1,
 }
+
+
+def decompress(curve_: str | Curve, encoded: bytes) -> tuple[int, int]:
+    """SEC 1 compressed point to (x, y): `02` or `03`, then x in `ceil(log2 p / 8)` octets.
+
+    SEC 1 version 2.0 section 2.3.3 gives the first octet as 02 for an even y and 03 for an odd one
+    (y~ = y mod 2, the same bit SP 800-186 appendix D.2.1 calls t); section 2.3.4 step 2 refuses an
+    x that is not in [0, p-1] and an x with no square root, and RFC 5480 section 2.2 refuses any other
+    first octet. The uncompressed form (`04`), the point at infinity (`00`) and the hybrid forms are
+    not accepted here: a caller with x and y passes them to `verify` directly. SP 800-186 step 2.3
+    (y = 0 with t = 1) cannot arise: every curve here has prime order, hence no point of order 2.
+
+    The square root is the backend's (`from_encoded_point`); the length, the first octet and the
+    range of x are checked here first, and the answer is checked to be a point on the curve with the
+    parity the first octet asked for. Raises `MalformedInput` for all of these, and `Unsupported`
+    for an unknown curve. Nothing here says the point is a good public key for anything else.
+    """
+    c = curve(curve_)
+    if not isinstance(encoded, (bytes, bytearray, memoryview)):
+        raise MalformedInput(f"a compressed point must be bytes, not {type(encoded).__name__}")
+    data = bytes(encoded)
+    size = (c.p.bit_length() + 7) // 8
+    if len(data) != size + 1:
+        raise MalformedInput(
+            f"a compressed {c.name} point is {size + 1} octets (02 or 03, then x), this one is {len(data)}"
+        )
+    if data[0] not in (2, 3):
+        raise MalformedInput(
+            f"the first octet of a compressed point is 02 or 03 (SEC 1 section 2.3.3, RFC 5480 "
+            f"section 2.2), this one is {data[0]:02x}"
+        )
+    x = int.from_bytes(data[1:], "big")
+    if x >= c.p:
+        raise MalformedInput(f"x is not below p, so it is not a {c.name} coordinate (SEC 1 2.3.6)")
+    try:
+        key = ec.EllipticCurvePublicKey.from_encoded_point(_BACKEND_CURVES[c.name](), data)
+    except ValueError as exc:
+        raise MalformedInput(f"x has no square root on {c.name}: no such point ({exc})") from exc
+    numbers = key.public_numbers()
+    if numbers.x != x or numbers.y & 1 != data[0] & 1 or not c.contains(numbers.x, numbers.y):
+        raise MalformedInput(
+            f"the backend returned a point that is not the one {data[:1].hex()} names"
+        )
+    return numbers.x, numbers.y
 
 
 def verify(

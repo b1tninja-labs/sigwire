@@ -24,6 +24,7 @@ to the seam on 2026-11-14 and read that day, as its bullet below says.
 | RFC 8037 | Proposed Standard (updated by RFC 9864) | OKP keys and `EdDSA` in JWS; `parse_jwk` OKP, `verify_jws` EdDSA | 2, 3.1, 3.2, appendix A.2, A.4, A.5 | 1 on file, 0 verified (eid 5329, technical, concerns section 4 ECDH-ES mixing; not used here) |
 | RFC 9864 | Proposed Standard, current (updates RFC 7518, 8037, 9053) | fully-specified JOSE names `Ed25519` and `Ed448`, `EdDSA` deprecated; no Brainpool JOSE name (COSE only) | 2.1, 2.2, 4.1, 4.4, 5 (4.4 read 2026-11-13 from the rfclib mirror, the rfclib server being down: "Deprecated" is a preferred-mechanism-exists status, "Prohibited" the MUST NOT, so a deprecated `EdDSA` is still verified) | none |
 | RFC 5639 | Informational, current | Brainpool domain parameters for `sigwire.verify.ecdsa` | 3 (3.4, 3.6, 3.7 carried) | 6 verified: 2071 (p_320, not carried), 2082 and 4701 (appendix A), 2083, 2084, 5075 (editorial); none changes a carried number |
+| RFC 5480 | Proposed Standard | `ecdsa.decompress`: the first octet of an ECPoint is 04, or 02 or 03 for the compressed form, anything else rejected; the hybrid form MUST NOT be used | 2.2 | 2 verified: 6670 (section 3, keyUsage bit name) and 8026 (section 4, editorial); none on 2.2 |
 | RFC 9904 | Proposed Standard, current (obsoletes RFC 8624; updates RFC 9157) | `dnssec` consumer profile: section 3 Table 2, the initial "Implement for DNSSEC Validation" column (RSASHA1 5 and 7, RSASHA256 8, RSASHA512 10, ECDSAP256SHA256 13 MUST; ECDSAP384SHA384 14, ED25519 15, ED448 16 RECOMMENDED; DSA 3 and 6 MUST NOT). Sections 1 and 2 make the IANA registry canonical: the registry was not read (read 2026-11-14) | 1, 2, 3 | none on file |
 | RFC 5702 | Proposed Standard (updated by RFC 6944) | `dnssec` profile: RSA/SHA-256 keys 512 to 4096 bits (2.1), RSA/SHA-512 1024 to 4096 (2.2) | 2.1, 2.2 | 1 verified: 7090, on section 8.2 only |
 | RFC 3110 | Proposed Standard (updated by RFC 6944) | `dnssec` profile: RSA/SHA-1 keys 512 to 4096 bits | 3 | 2 verified: 2811 (signature padding) and 4502 (Fermat-number wording); neither changes a value used |
@@ -56,7 +57,13 @@ to the seam on 2026-11-14 and read that day, as its bullet below says.
 - **FIPS 186-4** (superseded by 186-5): <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-4.pdf> (not
   in the nistlibrary corpus; fetched 2026-11-12, sha256 `081dcccb...5f61689`, text extracted with pypdf in
   scratch, not committed). Label: *read*, sections 4.1 (parameter ranges), 4.2, 4.7 only. DSA only.
-- **SEC 1 / SEC 2**: not read. Nothing in the code depends on them; SP 800-186 supplies the curves.
+- **SEC 1** (version 2.0, 2009-05-21): <https://www.secg.org/sec1-v2.pdf> (sha256 `54687189...324a89`, text
+  extracted with pypdf in scratch, not committed). Label: *read*, sections 2.3.3 (elliptic curve point to
+  octet string: `02` when y mod 2 is 0, `03` when it is 1) and 2.3.4 (the reverse: x outside the field and
+  an x with no square root are "invalid"), for `ecdsa.decompress`. The rest of SEC 1 was not read.
+- **SEC 2**: not read. Nothing in the code depends on it; SP 800-186 supplies the curves.
+- **SP 800-186 appendix D.2.1** (point compression, read 2026-11-14 through primarysource, `sp800-186`):
+  a compressed point is (x, t) with t = y mod 2, and decompression outputs INVALID for no square root.
 - **Package formats** behind the `CONSUMERS` profiles: `alpine-apk-v2` takes its SHA-512 cell from
   `apk-v2.5.scd` and `extract_v2.c` (see `specs.md`, read by `sigwire.apk`); the rest of that profile,
   `void-xbps` and `homebrew-jws` are pkgtrust measurements as summarised in the 2026-11 signature research
