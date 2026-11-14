@@ -61,6 +61,13 @@ obtained.
 Oracle runs (not tests of sigwire): the Nix recipe was verified with `cryptography` against the
 cache.nixos.org key; the SSH signed-data recipes are verified in `tests/test_ssh.py` the same way.
 
+`jws-ed25519-libgcrypt.json`: one Ed25519 JWS with the fully-specified `alg` `Ed25519` (RFC 9864 section 2.2; the RFC
+publishes no sample) and the public JWK of RFC 8037 appendix A.2, made 2026-11-13 by `tools/gcrypt_ed25519.c` against
+libgcrypt 1.12.2 in WSL, with the secret key of RFC 8032 section 7.1 TEST 1 (RFC 8037 appendix A.1 prints it as the
+JWK `d`; published, so nothing private is hidden) over the signing input `{"alg":"Ed25519"}` and the payload of
+RFC 8037 appendix A.4. The same program reproduces TEST 1's published signature for the empty message and the
+signature RFC 8037 A.4 prints for the `EdDSA` spelling of the same JWS, byte for byte. Generated here, not downloaded.
+
 `jws-ed448-libgcrypt.json`: two Ed448 JWSs (`alg` `EdDSA` and `Ed448`) and the public JWK, made 2026-11-13 by
 `tools/gcrypt_ed448.c` against libgcrypt 1.12.2 in WSL, with the secret key of the RFC 8032 section 7.4 "Blank"
 test vector (published by the RFC, so no private key is hidden). The same program reproduces that vector's published

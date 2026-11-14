@@ -9,8 +9,12 @@ Where each signature comes from:
   RFC 8032 section 7.4 "Blank" vector (``tools/gcrypt_ed448.c``; the same program reproduces that
   vector's published signature). RFC 8037 has no Ed448 JWS, so this is the nearest to a real one:
   no published artifact, but not made by the verifier's own backend either;
-- the fully-specified ``Ed25519`` alg of RFC 9864 section 2.2 has no published sample at all, so its
-  tests are synthetic: a seeded key signs a signing input assembled in the test.
+- the fully-specified ``Ed25519`` alg of RFC 9864 section 2.2 has no published sample, so
+  ``tests/fixtures/jws-ed25519-libgcrypt.json`` holds one signed by libgcrypt 1.12.2 (again independent of the
+  OpenSSL behind ``cryptography``) with the key of RFC 8032 section 7.1 TEST 1, which RFC 8037 appendix A.1 prints
+  as the JWK ``d``. ``tools/gcrypt_ed25519.c`` reproduces that vector's published signature, and signs the A.4 signing
+  input to exactly the signature RFC 8037 A.4 prints, so the pairing of tool and key is the RFC's own. The seeded
+  key of ``_synthetic_ed25519_jws`` remains for the cases that need a second key and for the ``EdDSA`` spelling.
 """
 
 from __future__ import annotations
@@ -44,6 +48,7 @@ A4_COMPACT = (
 )
 A2_JWK = {"kty": "OKP", "crv": "Ed25519", "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"}
 ED448 = json.loads(fxt("jws-ed448-libgcrypt.json"))
+ED25519 = json.loads(fxt("jws-ed25519-libgcrypt.json"))
 
 
 def _b64(data: bytes) -> str:
@@ -127,6 +132,26 @@ def _synthetic_ed25519_jws(alg: str) -> tuple[str, dict[str, str]]:
         "crv": "Ed25519",
         "x": _b64(public),
     }
+
+
+def test_the_fully_specified_ed25519_jws_signed_by_libgcrypt_verifies_under_the_rfc8037_a2_key() -> (
+    None
+):
+    compact = ED25519["signed"]["Ed25519"]
+    doc = jws.parse_compact(compact)
+    assert doc.signatures[0].algorithm == "Ed25519"
+    assert doc.payload == ED25519["payload"].encode() == b"Example of Ed25519 signing"
+    assert len(doc.signatures[0].signature) == 64
+    assert ED25519["public_jwk"] == A2_JWK
+    assert _verify(compact, A2_JWK) is True
+    # one octet of the payload, of the header's name or of the signature changes the answer to False
+    head, _, signature = compact.split(".")
+    assert _verify(f"{head}.{_b64(b'another payload')}.{signature}", A2_JWK) is False
+    renamed = _b64(json.dumps({"alg": "EdDSA"}, separators=(",", ":")).encode())
+    assert _verify(f"{renamed}.{compact.split('.')[1]}.{signature}", A2_JWK) is False
+    # and the same JWS under an Ed448 key is refused by name, not verified
+    with pytest.raises(MalformedInput, match="Ed25519"):
+        _verify(compact, ED448["public_jwk"])
 
 
 @pytest.mark.parametrize("alg", ["EdDSA", "Ed25519"])

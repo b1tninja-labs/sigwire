@@ -8,7 +8,7 @@ Source: sigstore/protobuf-specs tag ``v0.5.2``, ``protos/sigstore_bundle.proto``
 What a bundle holds, as the proto states it:
 
 - ``mediaType``: "MUST be application/vnd.dev.sigstore.bundle.v0.3+json when encoded as JSON", and
-  clients "must to be able to accept" the ``application/vnd.dev.sigstore.bundle+json;version=0.N``
+  clients "must to be able to accept" (sic: the proto comment's own wording) the ``application/vnd.dev.sigstore.bundle+json;version=0.N``
   spellings of 0.1, 0.2 and 0.3.
 - ``verificationMaterial``: exactly one of ``publicKey`` (a hint), ``x509CertificateChain`` or
   ``certificate``; ``tlogEntries``; ``timestampVerificationData.rfc3161Timestamps``.

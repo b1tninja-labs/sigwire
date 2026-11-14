@@ -449,8 +449,9 @@ def verify_jws(
     the hash output (RFC 7518 section 3.5). Homebrew's PS512 under key ``homebrew-1`` is checked
     with ``policy=CONSUMERS["homebrew-jws"]``. ES algorithms take their curve and hash from ``alg``;
     a signature that is not exactly 64, 96 or 132 octets is ``False``. ``EdDSA`` (RFC 8037 section
-    3.1, deprecated by RFC 9864 section 4.1.2), ``Ed25519`` and ``Ed448`` (RFC 9864 section 2.2) take
-    an OKP JWK. HMAC algorithms raise :class:`Unsupported`.
+    3.1, Deprecated by RFC 9864 section 4.1.2: section 4.4 defines that as a preferred mechanism existing, not as a
+    MUST NOT, so it is still verified), ``Ed25519`` and ``Ed448`` (RFC 9864 section 2.2) take an OKP JWK. HMAC
+    algorithms raise :class:`Unsupported`.
     """
     if signature.algorithm in ("EdDSA", "Ed25519", "Ed448"):
         return _verify_jws_eddsa(signature, signature.signing_input(payload_segment), key, policy)
