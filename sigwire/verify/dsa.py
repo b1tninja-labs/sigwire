@@ -20,6 +20,11 @@ module checks the structure that costs only a few modular exponentiations and re
 (mod p), so g and y lie in the order-q subgroup. It does not test p and q for primality; trusting
 the domain parameters is the job of whatever trusted the key.
 
+**Order of work.** Types and the cheap structure first (`MalformedInput`), then the policy and a hard
+size cap (`MAX_L`, `MAX_N`: the largest (L, N) pair of FIPS 186-4 section 4.2, whatever the policy
+says), both from bit lengths alone, and only then the two exponentiations. A hostile key therefore
+costs one division, not cubic time, before it is refused (review C2 finding 1).
+
 The verification steps are FIPS 186-4 section 4.7, read from the NIST PDF (not in the nistlibrary
 corpus; see docs/rfc-map.md).
 """
@@ -30,13 +35,19 @@ from cryptography.hazmat.primitives.asymmetric.dsa import DSAParameterNumbers, D
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
 from . import _backend, hashes
-from .errors import MalformedInput, Unsupported
+from .errors import MalformedInput, PolicyRefusal, Unsupported
 from .policy import DEFAULT, DSA, Policy
 
-__all__ = ["verify"]
+__all__ = ["MAX_L", "MAX_N", "verify"]
+
+# The largest (L, N) pair of FIPS 186-4 section 4.2 is (3072, 256). Modular exponentiation is cubic
+# in the modulus, so no policy may admit a larger one: a work bound like policy.RSA_WORK_BOUND.
+MAX_L = 3072
+MAX_N = 256
 
 
-def _check_parameters(p: int, q: int, g: int, y: int) -> None:
+def _check_structure(p: int, q: int, g: int, y: int) -> None:
+    """The checks that need no exponentiation: types, p odd, q | p - 1, ranges of g and y."""
     for label, value in (("p", p), ("q", q), ("g", g), ("y", y)):
         if not isinstance(value, int) or isinstance(value, bool):
             raise MalformedInput(f"DSA {label} must be an int, not {type(value).__name__}")
@@ -44,9 +55,17 @@ def _check_parameters(p: int, q: int, g: int, y: int) -> None:
         raise MalformedInput("DSA p must be an odd integer above 2 and q at least 2")
     if (p - 1) % q:
         raise MalformedInput("DSA q does not divide p - 1")
-    if not 1 < g < p or pow(g, q, p) != 1:
+    if not 1 < g < p:
+        raise MalformedInput("DSA g is not in (1, p)")
+    if not 1 < y < p:
+        raise MalformedInput("DSA public key y is not in (1, p)")
+
+
+def _check_subgroup(p: int, q: int, g: int, y: int) -> None:
+    """The two modular exponentiations: g and y have order q. Runs only after policy and size cap."""
+    if pow(g, q, p) != 1:
         raise MalformedInput("DSA g is not a generator of an order-q subgroup mod p")
-    if not 1 < y < p or pow(y, q, p) != 1:
+    if pow(y, q, p) != 1:
         raise MalformedInput("DSA public key y is not in the order-q subgroup mod p")
 
 
@@ -70,7 +89,7 @@ def verify(
     accept DSA, the (L, N) pair or the hash - which the default policy never does.
     """
     algorithm = hashes.lookup(hash_name) if hash_name is not None else None
-    _check_parameters(p, q, g, y)
+    _check_structure(p, q, g, y)
     for label, value in (("r", r), ("s", s)):
         if not isinstance(value, int) or isinstance(value, bool):
             raise MalformedInput(f"DSA {label} must be an int, not {type(value).__name__}")
@@ -81,12 +100,19 @@ def verify(
             f"a {algorithm.name} digest is {algorithm.digest_size} bytes, this one is {len(digest)}"
         )
     size = (p.bit_length(), q.bit_length())
+    # Policy and the size cap come before any modular exponentiation: both read only bit lengths.
     policy.require(
         DSA,
         size=size,
         hash_name=algorithm.name if algorithm is not None else None,
         digest_bits=8 * len(digest),
     )
+    if size[0] > MAX_L or size[1] > MAX_N:
+        raise PolicyRefusal(
+            f"DSA parameters of (L, N) = {size} are over the work cap of ({MAX_L}, {MAX_N}), "
+            "the largest pair of FIPS 186-4 section 4.2, whatever the policy says"
+        )
+    _check_subgroup(p, q, g, y)
 
     backend_name = algorithm.name if algorithm is not None else _HASH_BY_LENGTH.get(len(digest))
     if backend_name is None:

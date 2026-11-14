@@ -79,3 +79,40 @@ def test_unlisted_parameter_sizes_are_refused() -> None:
     only_3072 = LEGACY.with_rule("dsa", sizes=frozenset({(3072, 256)}))
     with pytest.raises(PolicyRefusal):
         dsa.verify(p, q, g, y, digest, r, s, policy=only_3072)
+
+
+def _mersenne_key(exponent: int) -> tuple[int, int, int, int]:
+    """A structurally valid (Fermat) but oversized key: p = 2^k - 1, q = (p - 1) / 2, g = 4, y = 9."""
+    p = (1 << exponent) - 1
+    return p, (p - 1) // 2, 4, 9
+
+
+@pytest.mark.parametrize("policy", [DEFAULT, LEGACY])
+def test_oversized_parameters_are_refused_before_any_arithmetic(policy: Any) -> None:
+    # review C2 finding 1: `_check_parameters` ran two pow(x, q, p) before the policy was
+    # consulted; a 44,497-bit key cost 106 s and ended in PolicyRefusal anyway.
+    import time
+
+    p, q, g, y = _mersenne_key(9689)
+    started = time.perf_counter()
+    with pytest.raises(PolicyRefusal):
+        dsa.verify(p, q, g, y, b"\x00" * 32, 1, 1, policy=policy)
+    assert time.perf_counter() - started < 0.5
+
+
+def test_a_policy_that_admits_an_oversized_pair_still_meets_the_size_cap() -> None:
+    # The cap is FIPS 186-4 section 4.2's largest pair, (3072, 256) for L and N, whatever the
+    # policy row says: a caller's `with_rule` cannot buy cubic work.
+    p, q, g, y = _mersenne_key(9689)
+    permissive = LEGACY.with_rule("dsa", sizes=frozenset({(p.bit_length(), q.bit_length())}))
+    import time
+
+    started = time.perf_counter()
+    with pytest.raises(PolicyRefusal, match="cap"):
+        dsa.verify(p, q, g, y, b"\x00" * 32, 1, 1, policy=permissive)
+    assert time.perf_counter() - started < 0.5
+
+
+def test_non_integer_parameters_are_still_malformed_not_a_type_error() -> None:
+    with pytest.raises(MalformedInput):
+        dsa.verify("p", 5, 4, 9, b"\x00" * 32, 1, 1, policy=LEGACY)  # type: ignore[arg-type]
