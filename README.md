@@ -13,11 +13,11 @@ pip install "sigwire[verify]"    # adds sigwire.verify, which needs the cryptogr
 from sigwire import ssh, minisign, nix
 
 sig = ssh.parse_sshsig(open("msg.sig").read())
-sig.key_id                     # "SHA256:xHso..." as ssh-keygen -l prints it
-sig.signed_data(message)       # the exact bytes the SSH algorithm signed
+sig.key_id  # "SHA256:xHso..." as ssh-keygen -l prints it
+sig.signed_data(message)  # the exact bytes the SSH algorithm signed
 
 info = nix.parse_narinfo(narinfo_text)
-info.fingerprint()             # the string Nix signs; info.signatures[0].key_id names the key
+info.fingerprint()  # the string Nix signs; info.signatures[0].key_id names the key
 ```
 
 | Format | Module | Describes |
@@ -87,16 +87,16 @@ The format functions call integers-and-bytes verifiers, usable directly:
 ```python
 from sigwire.verify import rsa, ecdsa, eddsa, dsa, mldsa, outcome, Outcome, LEGACY, CONSUMERS
 
-rsa.verify_pkcs1v15(n, e, message, signature, "sha256")                  # -> bool
+rsa.verify_pkcs1v15(n, e, message, signature, "sha256")  # -> bool
 rsa.verify_pkcs1v15(n, e, digest, signature, "sha256", prehashed=True)
 rsa.verify_pss(n, e, message, signature, "sha512", salt_length="digest")  # or an int, or "auto"
 ecdsa.verify("P-256", qx, qy, digest, r, s, hash_name="sha256")
-ecdsa.decode_fixed("P-256", raw64)                                        # IEEE P1363 r || s
+ecdsa.decode_fixed("P-256", raw64)  # IEEE P1363 r || s
 eddsa.verify_ed25519(public_32, message, signature_64)
 eddsa.verify_ed448(public_57, message, signature_114)
 mldsa.verify_mldsa44(public_1312, message, signature_2420, context=b"")  # cryptography >= 48.0.0
-dsa.verify(p, q, g, y, digest, r, s, policy=LEGACY)                       # refused by default
-outcome(rsa.verify_pss, n, e, m, sig, "sha256")                           # -> Outcome
+dsa.verify(p, q, g, y, digest, r, s, policy=LEGACY)  # refused by default
+outcome(rsa.verify_pss, n, e, m, sig, "sha256")  # -> Outcome
 ```
 
 Every verifier ends in one of five ways (`sigwire/verify/errors.py`): `True`; `False` for anything wrong
