@@ -252,6 +252,14 @@ def bundle_from_object(value: Any) -> Bundle:
                 "a DSSE envelope in a Sigstore bundle must carry exactly one signature, "
                 f"this one has {len(envelope.signatures)} (sigstore_bundle.proto, Bundle.content)"
             )
+        envelope_hint = envelope.signatures[0].key_id
+        if hint and envelope_hint and hint != envelope_hint:
+            # Both sides name a key and they differ. An unset side names none, so it cannot differ.
+            raise MalformedError(
+                f"the key hint in the verification material ({hint!r}) differs from the DSSE "
+                f"envelope's keyid ({envelope_hint!r}); the proto says they MUST be exactly the "
+                "same (sigstore_bundle.proto, Bundle.verification_material)"
+            )
     return Bundle(
         media_type=media_type,
         version=version,

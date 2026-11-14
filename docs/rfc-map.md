@@ -24,6 +24,10 @@ to the seam on 2026-11-14 and read that day, as its bullet below says.
 | RFC 8037 | Proposed Standard (updated by RFC 9864) | OKP keys and `EdDSA` in JWS; `parse_jwk` OKP, `verify_jws` EdDSA | 2, 3.1, 3.2, appendix A.2, A.4, A.5 | 1 on file, 0 verified (eid 5329, technical, concerns section 4 ECDH-ES mixing; not used here) |
 | RFC 9864 | Proposed Standard, current (updates RFC 7518, 8037, 9053) | fully-specified JOSE names `Ed25519` and `Ed448`, `EdDSA` deprecated; no Brainpool JOSE name (COSE only) | 2.1, 2.2, 4.1, 4.4, 5 (4.4 read 2026-11-13 from the rfclib mirror, the rfclib server being down: "Deprecated" is a preferred-mechanism-exists status, "Prohibited" the MUST NOT, so a deprecated `EdDSA` is still verified) | none |
 | RFC 5639 | Informational, current | Brainpool domain parameters for `sigwire.verify.ecdsa` | 3 (3.4, 3.6, 3.7 carried) | 6 verified: 2071 (p_320, not carried), 2082 and 4701 (appendix A), 2083, 2084, 5075 (editorial); none changes a carried number |
+| RFC 9904 | Proposed Standard, current (obsoletes RFC 8624; updates RFC 9157) | `dnssec` consumer profile: section 3 Table 2, the initial "Implement for DNSSEC Validation" column (RSASHA1 5 and 7, RSASHA256 8, RSASHA512 10, ECDSAP256SHA256 13 MUST; ECDSAP384SHA384 14, ED25519 15, ED448 16 RECOMMENDED; DSA 3 and 6 MUST NOT). Sections 1 and 2 make the IANA registry canonical: the registry was not read (read 2026-11-14) | 1, 2, 3 | none on file |
+| RFC 5702 | Proposed Standard (updated by RFC 6944) | `dnssec` profile: RSA/SHA-256 keys 512 to 4096 bits (2.1), RSA/SHA-512 1024 to 4096 (2.2) | 2.1, 2.2 | 1 verified: 7090, on section 8.2 only |
+| RFC 3110 | Proposed Standard (updated by RFC 6944) | `dnssec` profile: RSA/SHA-1 keys 512 to 4096 bits | 3 | 2 verified: 2811 (signature padding) and 4502 (Fermat-number wording); neither changes a value used |
+| RFC 6605 | Proposed Standard | `dnssec` profile: ECDSA P-256 with SHA-256 and P-384 with SHA-384 only | 1 | none |
 
 ## Non-RFC sources of the seam, with read labels
 

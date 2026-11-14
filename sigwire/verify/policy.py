@@ -75,7 +75,10 @@ class AlgorithmPolicy:
     `min_bits`/`max_bits` bound the RSA modulus. `hashes` is the allow-list (empty means the scheme
     fixes its own hash, as Ed25519 does); `deprecated_hashes` is the subset a caller should report.
     `curves` applies to ECDSA, `sizes` to DSA as (L, N) pairs, `min_digest_bits` to ECDSA and DSA
-    when the caller hands over a bare digest without naming its hash.
+    when the caller hands over a bare digest without naming its hash. `min_bits_by_hash` raises the
+    RSA minimum for one hash (RFC 5702 section 2 asks 1024 bits of RSA/SHA-512 and 512 of
+    RSA/SHA-256); `curve_hashes` pairs an ECDSA curve with the only hashes it may carry (RFC 6605
+    section 1).
     """
 
     algorithm: str
@@ -87,6 +90,8 @@ class AlgorithmPolicy:
     curves: frozenset[str] = frozenset()
     sizes: frozenset[tuple[int, int]] = frozenset()
     min_digest_bits: int = 0
+    min_bits_by_hash: Mapping[str, int] = MappingProxyType({})
+    curve_hashes: Mapping[str, frozenset[str]] = MappingProxyType({})
     deprecated: bool = False
     note: str = ""
 
@@ -140,8 +145,23 @@ class Policy:
             raise PolicyRefusal(
                 f"policy {self.name!r} does not accept {hash_name} with {algorithm}"
             )
+        if bits is not None and hash_name is not None:
+            hash_floor = rule.min_bits_by_hash.get(hash_name, 0)
+            if bits < hash_floor:
+                raise PolicyRefusal(
+                    f"policy {self.name!r} needs {algorithm} keys of at least {hash_floor} bits "
+                    f"with {hash_name}, this one has {bits}"
+                )
         if curve is not None and curve not in rule.curves:
             raise PolicyRefusal(f"policy {self.name!r} does not accept {algorithm} on {curve}")
+        if (
+            curve is not None
+            and hash_name is not None
+            and hash_name not in rule.curve_hashes.get(curve, {hash_name})
+        ):
+            raise PolicyRefusal(
+                f"policy {self.name!r} does not accept {hash_name} with {algorithm} on {curve}"
+            )
         if size is not None and size not in rule.sizes:
             raise PolicyRefusal(
                 f"policy {self.name!r} does not accept {algorithm} with (L, N) = {size}"
@@ -228,8 +248,8 @@ def _only(name: str, source: str, *rules: AlgorithmPolicy) -> Policy:
 
 
 # What each dependant needs, so a consumer picks its row instead of re-deriving it. The package
-# formats are not RFCs; their facts come from the pkgtrust measurements cited in docs/rfc-map.md
-# and are marked there as not re-read from the formats' own documentation.
+# formats are not RFCs; each profile's `source` names the file and commit read, and says where a
+# value is a floor of sigwire's own because the format states none.
 CONSUMERS: Mapping[str, Policy] = MappingProxyType(
     {
         "openpgp": _only(
@@ -250,9 +270,11 @@ CONSUMERS: Mapping[str, Policy] = MappingProxyType(
         ),
         "alpine-apk-v2": _only(
             "alpine-apk-v2",
-            "pkgtrust measurement: .SIGN.RSA (SHA-1) and Wolfi .SIGN.RSA256 (SHA-256); "
-            "RSA-4096 keys from Alpine 3.15, 2048-bit keys before; .SIGN.RSA512 (SHA-512) from "
-            "apk-tools doc/apk-v2.5.scd and src/extract_v2.c, which sigwire.apk read",
+            "read 2026-11-14: apk-tools commit 84f46aec, src/extract_v2.c signature_type[] (RSA512 "
+            "SHA-512, RSA256 SHA-256, RSA SHA-1, DSA SHA-1; no other type is tried) and "
+            "doc/apk-v2.5.scd 'THE SIGNATURES' (read label P); neither file states a key size, so "
+            "the 2048-bit floor is pkgtrust's measurement of Alpine keys, not apk-tools' rule; the "
+            "DSA type is not in this profile (its key handling is outside the files read)",
             AlgorithmPolicy(
                 RSA_PKCS1V15,
                 min_bits=2048,
@@ -263,7 +285,11 @@ CONSUMERS: Mapping[str, Policy] = MappingProxyType(
         ),
         "void-xbps": _only(
             "void-xbps",
-            "pkgtrust measurement: .sig2 is RSA-4096 over SHA-256",
+            "read 2026-11-14: xbps commit b8345365, lib/verifysig.c rsa_verify_hash (RSA_verify "
+            "with NID_sha256 over a SHA-256 of the file, `.sig2`) and bin/xbps-rindex/sign.c "
+            "rsa_sign_file (RSA_sign, NID_sha256) (read label P); xbps checks no key size, so the "
+            "4096-bit floor is not xbps' rule: it is pkgtrust's measurement of Void's own key, "
+            "kept as the stricter choice until an owner decision lowers it",
             AlgorithmPolicy(
                 RSA_PKCS1V15,
                 min_bits=4096,
@@ -273,9 +299,48 @@ CONSUMERS: Mapping[str, Policy] = MappingProxyType(
         ),
         "homebrew-jws": _only(
             "homebrew-jws",
-            "pkgtrust measurement: JWS PS512 under key homebrew-1; key size not measured",
+            "read 2026-11-14: formulae.brew.sh/api/formula.jws.json protected header "
+            '{"alg":"PS512","b64":false,"crit":["b64"]}, unprotected kid homebrew-1, signature of '
+            "512 octets (a 4096-bit modulus; the file states no key size or minimum, so the "
+            "2048-bit floor is sigwire's own) (read label M, from the file's header only)",
             AlgorithmPolicy(
                 RSA_PSS, min_bits=2048, max_bits=RSA_WORK_BOUND, hashes=frozenset({"sha512"})
+            ),
+        ),
+        "dnssec": _only(
+            "dnssec",
+            "read 2026-11-14: RFC 9904 (current; obsoletes RFC 8624) section 3 Table 2, 'Implement "
+            "for DNSSEC Validation' column, whose values are the initial ones: section 1 and "
+            "section 2 make the IANA registry the canonical source, which was not read; RFC 5702 "
+            "section 2.1 and 2.2 (RSA/SHA-256 512 to 4096 bits, RSA/SHA-512 1024 to 4096; "
+            "verified erratum 7090 concerns section 8.2 only), RFC 3110 section 3 (RSA/SHA-1 512 "
+            "to 4096; verified errata 2811 and 4502 concern signature padding and a Fermat "
+            "number), RFC 6605 section 1 (P-256 with SHA-256, P-384 with SHA-384)",
+            AlgorithmPolicy(
+                RSA_PKCS1V15,
+                min_bits=512,
+                max_bits=4096,
+                hashes=frozenset({"sha1", "sha256", "sha512"}),
+                min_bits_by_hash={"sha512": 1024},
+                note="algorithms 5, 7 (SHA-1), 8 (SHA-256), 10 (SHA-512)",
+            ),
+            AlgorithmPolicy(
+                ECDSA,
+                hashes=frozenset({"sha256", "sha384"}),
+                curves=frozenset({"P-256", "P-384"}),
+                curve_hashes={
+                    "P-256": frozenset({"sha256"}),
+                    "P-384": frozenset({"sha384"}),
+                },
+                min_digest_bits=256,
+            ),
+            AlgorithmPolicy(ED25519),
+            AlgorithmPolicy(ED448),
+            AlgorithmPolicy(
+                DSA,
+                allowed=False,
+                note="RFC 9904 section 3 Table 2: DSA (3) and DSA-NSEC3-SHA1 (6) are MUST NOT "
+                "to implement for validation",
             ),
         ),
     }
