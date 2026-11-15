@@ -6,7 +6,7 @@ artifact; **S** = summary only (none are relied on).
 | Format | Source (raw URL) | Revision | Label | Notes |
 |---|---|---|---|---|
 | SSHSIG | https://raw.githubusercontent.com/openssh/openssh-portable/master/PROTOCOL.sshsig | `$OpenBSD: PROTOCOL.sshsig,v 1.5 2026/10/10`; last commit 4fdc4e84695a (2026-10-10) | P, M | The printed example lacks hash_algorithm. Signed data verified for ed25519, rsa, p256, p384 against real ssh-keygen output (OpenSSH 10.3p1). |
-| sk- keys and signatures | .../openssh-portable/master/PROTOCOL.u2f | v1.26, commit c7677352 (2020-09-09) | P | No real sk signature yet (`[part]`). |
+| sk- keys and signatures | .../openssh-portable/master/PROTOCOL.u2f | v1.26, commit c7677352 (2020-09-09) | P, M | The signed blob SHA-256(application), flags, counter, SHA-256(message) verifies for sk-ssh-ed25519 and sk-ecdsa-sha2-nistp256 against real `ssh-keygen` output over OpenSSH's own software stand-in `regress/misc/sk-dummy` (V_10_3_P1), not a hardware token. PROTOCOL.u2f does not state the Ed25519 blob; it follows `sk-dummy.c`. The user-presence bit 0x01 is `SSH_SK_USER_PRESENCE_REQD` in `sk-api.h`; PROTOCOL.u2f only says the flags include "user present". |
 | signify | https://raw.githubusercontent.com/openbsd/src/master/usr.bin/signify/signify.c and signify.1 | signify.c v1.137, signify.1 v1.64 | P, M | Real OpenBSD keys and SHA256.sig header parsed. |
 | minisign | https://jedisct1.github.io/minisign/ and .../jedisct1/minisign/master/src/minisign.{h,c} | release 0.12 | P, M | Real key and prehashed signature parsed; source wins over doc on the `trusted comment: ` spelling. |
 | usign | https://raw.githubusercontent.com/openwrt/usign/master/main.c | master 2026-11 | P, M | Real keyring keys and Packages.sig parsed. |

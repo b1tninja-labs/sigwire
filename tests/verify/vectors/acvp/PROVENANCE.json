@@ -1,0 +1,39 @@
+{
+  "_comment": "NIST ACVP-Server gen-val/json-files, stored byte for byte; nothing was rewritten. Terms: the repository README section 'License' (no LICENSE file exists); see tests/fixtures/SOURCES.md and NOTICE. The larger files (DSA-SigVer-1.0, ML-DSA-sigVer-FIPS204 internalProjection.json) are read from the artifact cache, pinned in tests/fixtures/ARTIFACTS.json.",
+  "source": "https://github.com/usnistgov/ACVP-Server",
+  "commit": "975de31eb83d87039ec88934fdc47d8c312b892d",
+  "commit_date": "2026-08-12T19:29:36Z",
+  "retrieved": "2026-11-14",
+  "files": {
+    "ECDSA-SigVer-FIPS186-5/internalProjection.json": {
+      "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/975de31eb83d87039ec88934fdc47d8c312b892d/gen-val/json-files/ECDSA-SigVer-FIPS186-5/internalProjection.json",
+      "size": 183855,
+      "sha256": "45f9e9425e68b099d9c029e0e75ec04e9cc5943b60fa24cdb4d5af778f350b63"
+    },
+    "ECDSA-SigVer-FIPS186-5/registration.json": {
+      "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/975de31eb83d87039ec88934fdc47d8c312b892d/gen-val/json-files/ECDSA-SigVer-FIPS186-5/registration.json",
+      "size": 456,
+      "sha256": "35629f5b071558064ee5390f7b2af41497ceca6021b12a583f2324d21880d57f"
+    },
+    "EDDSA-SigVer-1.0/internalProjection.json": {
+      "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/975de31eb83d87039ec88934fdc47d8c312b892d/gen-val/json-files/EDDSA-SigVer-1.0/internalProjection.json",
+      "size": 16771,
+      "sha256": "8556b9c48ef7ff209a9f866ed83e3c3881cfdd3c4c1ee1abe2602da69c1e97b0"
+    },
+    "EDDSA-SigVer-1.0/registration.json": {
+      "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/975de31eb83d87039ec88934fdc47d8c312b892d/gen-val/json-files/EDDSA-SigVer-1.0/registration.json",
+      "size": 204,
+      "sha256": "5c8988637ed5da13375995598747830591f744c1ca12b4861aebd801366e0e6b"
+    },
+    "RSA-SigVer-FIPS186-5/internalProjection.json": {
+      "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/975de31eb83d87039ec88934fdc47d8c312b892d/gen-val/json-files/RSA-SigVer-FIPS186-5/internalProjection.json",
+      "size": 418987,
+      "sha256": "86088be5f46b3b10794357495c6d914af4a4c03b97bd3d185482f2d47d338578"
+    },
+    "RSA-SigVer-FIPS186-5/registration.json": {
+      "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/975de31eb83d87039ec88934fdc47d8c312b892d/gen-val/json-files/RSA-SigVer-FIPS186-5/registration.json",
+      "size": 2403,
+      "sha256": "f88a1e22778571bb541b653f7d850196de4f9a24ade9179ad8bbaf8c89257d03"
+    }
+  }
+}

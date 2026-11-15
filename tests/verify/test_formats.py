@@ -126,7 +126,8 @@ def test_ssh_rsa_signature_with_omitted_leading_zeros_is_accepted() -> None:
     assert formats.verify_sshsig(described, key, message + b"x", namespace="git") is False
 
 
-def test_ssh_sk_keys_are_unsupported_until_a_real_fido_signature_pins_them() -> None:
+def test_ssh_sk_signature_without_its_wire_fields_is_malformed_not_verified() -> None:
+    """An sk- key with a plain signature (no flags or counter) cannot be given an sk blob."""
     template = ssh.parse_sshsig(fxt("ssh/ed25519.sig"))
     blob = (
         ssh_string(b"sk-ssh-ed25519@openssh.com")
@@ -135,7 +136,7 @@ def test_ssh_sk_keys_are_unsupported_until_a_real_fido_signature_pins_them() -> 
     )
     key = ssh.parse_public_key_blob(blob)
     described = dataclasses.replace(template, public_key=key)
-    with pytest.raises(Unsupported, match="sk-ssh-ed25519"):
+    with pytest.raises(MalformedInput, match="not an sk"):
         formats.verify_sshsig(described, key, MESSAGE, namespace="git")
 
 

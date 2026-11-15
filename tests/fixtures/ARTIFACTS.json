@@ -70,6 +70,21 @@
       "url": "https://github.com/jedisct1/minisign/releases/download/0.7/minisign-osx.zip",
       "sha256": "2bfd3f895ce83858f10ad8ad5f1325e3c6b758f2ccecf1b19bc93f22934a4bb0",
       "size": 125000
+    },
+    "PKITS_data.zip": {
+      "url": "https://csrc.nist.gov/CSRC/media/Projects/PKI-Testing/documents/PKITS_data.zip",
+      "sha256": "592f66030d2eff80fced7ad022e197d96b7ee4ccce7da9df9c9b2007b1665665",
+      "size": 3052513
+    },
+    "acvp-DSA-SigVer-1.0-internalProjection.json": {
+      "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/975de31eb83d87039ec88934fdc47d8c312b892d/gen-val/json-files/DSA-SigVer-1.0/internalProjection.json",
+      "sha256": "082fb36f72be22b263c1f29b8c89468484ac2f5025631c544c2715e53acbe2ce",
+      "size": 919268
+    },
+    "acvp-ML-DSA-sigVer-FIPS204-internalProjection.json": {
+      "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/975de31eb83d87039ec88934fdc47d8c312b892d/gen-val/json-files/ML-DSA-sigVer-FIPS204/internalProjection.json",
+      "sha256": "47cdd6314c7f746d02421ffcba89d4dbc7bb875ac49e07a029fdfc26fba55437",
+      "size": 4533178
     }
   }
 }

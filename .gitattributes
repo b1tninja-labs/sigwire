@@ -13,3 +13,5 @@ tests/fixtures/jws/* binary
 tests/fixtures/minisign/* binary
 tests/fixtures/dsse/* binary
 tests/fixtures/freebsd/* binary
+tests/verify/vectors/acvp/** binary
+tests/fixtures/mldsa/* binary

@@ -252,6 +252,10 @@ def verify_guix_narinfo(narinfo: str | bytes, acl: Iterable[PublicKey]) -> bool:
 _SSH_CURVE_HASH = {"nistp256": "sha256", "nistp384": "sha384", "nistp521": "sha512"}
 
 
+#: PROTOCOL.u2f: the flags byte; bit 0x01 is "user present" (sk-api.h SSH_SK_USER_PRESENCE_REQD)
+_SK_USER_PRESENCE = 0x01
+
+
 def _ssh_ecdsa(key: SshPublicKey, signature: SshSignature, signed: bytes, policy: Policy) -> bool:
     curve = key.fields.get("curve")
     point = key.fields.get("q")
@@ -283,6 +287,7 @@ def verify_sshsig(
     *,
     digest: bytes | None = None,
     namespace: str,
+    require_user_presence: bool = True,
     policy: Policy = DEFAULT,
 ) -> bool:
     """SSHSIG (OpenSSH PROTOCOL.sshsig): verify the signature over the exact signed blob.
@@ -291,8 +296,17 @@ def verify_sshsig(
     different key, or its namespace is not ``namespace`` (a verifier must name the namespace it
     accepts, as ``ssh-keygen -Y verify -n`` does). Pass the message, or its digest under the
     signature's ``hash_algorithm``. ``ssh-ed25519``, ``rsa-sha2-256``/``512`` and
-    ``ecdsa-sha2-nistp256``/``384``/``521`` keys are verified; the ``sk-`` types raise
-    :class:`Unsupported` because no real FIDO signature has yet pinned their signed blob.
+    ``ecdsa-sha2-nistp256``/``384``/``521`` keys are verified, and so are the two security-key
+    types ``sk-ssh-ed25519@openssh.com`` and ``sk-ecdsa-sha2-nistp256@openssh.com``: the
+    authenticator signed ``SHA256(application) || flags || counter || SHA256(signed blob)``
+    (PROTOCOL.u2f, "SSH U2F signatures"; :meth:`SshSignature.sk_signed_data`).
+
+    For an ``sk-`` signature the flags byte is part of what was signed, and its bit ``0x01`` is
+    "user present" (``SSH_SK_USER_PRESENCE_REQD`` in OpenSSH's ``sk-api.h``). With
+    ``require_user_presence`` true (the default) a signature that verifies but whose flags lack
+    that bit raises :class:`PolicyRefusal`; pass ``False`` for a key made with
+    ``ssh-keygen -O no-touch-required``. OpenSSH's own ``ssh-keygen -Y verify`` does not enforce
+    presence, so the default here is stricter than it. The flag is not read for other key types.
 
     An RSA signature shorter than the modulus has its omitted leading zeros restored, which
     RFC 8332 section 3 allows a verifier to accept.
@@ -316,6 +330,24 @@ def verify_sshsig(
         return rsa.verify_pkcs1v15(n, e, signed, value, hash_name, policy=policy)
     if kind in ("ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521"):
         return _ssh_ecdsa(key, signature, signed, policy)
+    if kind in ("sk-ssh-ed25519@openssh.com", "sk-ecdsa-sha2-nistp256@openssh.com"):
+        try:
+            blob = signature.sk_signed_data(signed)
+        except SigwireError as exc:
+            raise MalformedInput(str(exc)) from exc
+        if kind == "sk-ecdsa-sha2-nistp256@openssh.com":
+            valid = _ssh_ecdsa(key, signature, blob, policy)
+        else:
+            public = key.fields.get("key")
+            if not isinstance(public, bytes):
+                raise MalformedInput("the sk-ssh-ed25519 key description has no key bytes")
+            valid = eddsa.verify_ed25519(public, blob, signature.signature, policy=policy)
+        if valid and require_user_presence and not (signature.flags or 0) & _SK_USER_PRESENCE:
+            raise PolicyRefusal(
+                "the sk- signature verifies but its flags lack user presence (0x01); "
+                "pass require_user_presence=False to accept a no-touch-required key"
+            )
+        return valid
     raise Unsupported(f"verification of {kind} signatures is not implemented")
 
 
