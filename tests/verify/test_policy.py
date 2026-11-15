@@ -41,7 +41,15 @@ def test_an_algorithm_without_a_row_is_refused() -> None:
 
 
 def test_consumer_profiles_state_their_needs() -> None:
-    assert set(CONSUMERS) == {"openpgp", "alpine-apk-v2", "void-xbps", "homebrew-jws", "dnssec"}
+    assert set(CONSUMERS) == {
+        "openpgp",
+        "alpine-apk-v2",
+        "alpine-apk-v3",
+        "void-xbps",
+        "freebsd-pkg",
+        "homebrew-jws",
+        "dnssec",
+    }
     for profile in CONSUMERS.values():
         assert profile.source
     with pytest.raises(PolicyRefusal):

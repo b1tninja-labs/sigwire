@@ -12,3 +12,4 @@ tests/fixtures/homebrew/* binary
 tests/fixtures/jws/* binary
 tests/fixtures/minisign/* binary
 tests/fixtures/dsse/* binary
+tests/fixtures/freebsd/* binary

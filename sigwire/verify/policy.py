@@ -291,6 +291,28 @@ CONSUMERS: Mapping[str, Policy] = MappingProxyType(
                 deprecated_hashes=frozenset({"sha1"}),
             ),
         ),
+        "alpine-apk-v3": _only(
+            "alpine-apk-v3",
+            "read 2026-11-14: apk-tools commit 84f46aec, src/adb.c adb_trust_verify_signature "
+            "(apk_verify_start with APK_DIGEST_SHA512 for every signature, whatever the hash_alg "
+            "that names the digest of the ADB block) and src/crypto_openssl.c apk_verify_start "
+            "(EVP_DigestVerifyInit: RSA PKCS #1 v1.5 or ECDSA, by the key's type), doc/apk-v3.5.scd "
+            "'BLOCKS' (read label P); apk loads whatever OpenSSL parses and states no key size or "
+            "curve, so the 2048-bit RSA floor and the curves P-256, P-384 and P-521 are sigwire's "
+            "own, chosen from the keys seen (OpenWrt snapshots: P-256)",
+            AlgorithmPolicy(
+                RSA_PKCS1V15,
+                min_bits=2048,
+                max_bits=RSA_WORK_BOUND,
+                hashes=frozenset({"sha512"}),
+            ),
+            AlgorithmPolicy(
+                ECDSA,
+                hashes=frozenset({"sha512"}),
+                curves=NIST_CURVES,
+                min_digest_bits=512,
+            ),
+        ),
         "void-xbps": _only(
             "void-xbps",
             "read 2026-11-14: xbps commit b8345365, lib/verifysig.c rsa_verify_hash (RSA_verify "
@@ -301,6 +323,21 @@ CONSUMERS: Mapping[str, Policy] = MappingProxyType(
             AlgorithmPolicy(
                 RSA_PKCS1V15,
                 min_bits=4096,
+                max_bits=RSA_WORK_BOUND,
+                hashes=frozenset({"sha256"}),
+            ),
+        ),
+        "freebsd-pkg": _only(
+            "freebsd-pkg",
+            "read 2026-11-14: freebsd/pkg commit 248f44a0, libpkg/pkgsign_ossl.c ossl_verify_cert_cb "
+            "(EVP_PKEY_verify with RSA_PKCS1_PADDING and EVP_sha256 over SHA-256 of the 64 hex "
+            "characters of SHA-256(packagesite.yaml)) and libpkg/pkg_repo.c pkg_repo_check_fingerprint "
+            "(read label P); pkg checks no key size, so the 2048-bit floor is sigwire's own, taken from "
+            "the real pkg.freebsd.org key (RSA-2048); the legacy SHA-1 DigestInfo form of older pkg "
+            "(ossl_verify_cb) is not in this profile",
+            AlgorithmPolicy(
+                RSA_PKCS1V15,
+                min_bits=2048,
                 max_bits=RSA_WORK_BOUND,
                 hashes=frozenset({"sha256"}),
             ),

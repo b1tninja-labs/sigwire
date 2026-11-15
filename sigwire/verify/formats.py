@@ -22,25 +22,30 @@ import hashlib
 from collections.abc import Iterable
 from typing import Literal, Protocol
 
-from .. import guix
+from .. import apk3, freebsd, guix
 from ..apk import ApkSignature
 from ..dsse import DsseKey, Envelope
+from ..errors import SigwireError
 from ..jws import JwsSignature
 from ..minisign import MinisignSignature
 from ..model import PublicKey, Signature
 from ..nix import NarInfo, NixSignature
+from ..rsa_spki import parse_pem
 from ..signify import SignifySignature
 from ..ssh import SshPublicKey, SshSignature
 from ..usign import UsignSignature
 from . import ecdsa, eddsa, edwards_ecdsa, rsa
-from .errors import MalformedInput, Unsupported
+from .errors import MalformedInput, PolicyRefusal, Unsupported
 from .policy import CONSUMERS, DEFAULT, Policy
 
 __all__ = [
+    "apk3_status",
     "dsse_accepted_keys",
     "guix_status",
     "verify_apk",
+    "verify_apk3",
     "verify_dsse",
+    "verify_freebsd_repo",
     "verify_guix_narinfo",
     "verify_jws",
     "verify_minisign",
@@ -342,6 +347,171 @@ def verify_apk(
         signature.signature,
         signature.hash_algorithm,
         policy=CONSUMERS["alpine-apk-v2"] if policy is None else policy,
+    )
+
+
+Apk3Status = Literal["trusted", "no-trusted-key", "invalid-signature"]
+
+
+def _apk3_key(key: PublicKey | RsaKey) -> tuple[bytes, tuple[int, int] | tuple[str, bytes]]:
+    """The key's 16-byte id and its material: ``(n, e)`` for RSA, ``(curve, point)`` for EC."""
+    if isinstance(key, PublicKey):
+        if key.scheme != apk3.SCHEME:
+            raise MalformedInput(f"expected an apk3 key, got a {key.scheme} key")
+        if key.algorithm == "ecdsa":
+            curve, point = key.fields.get("curve"), key.fields.get("point")
+            if not isinstance(curve, str) or not isinstance(point, bytes):
+                raise MalformedInput("the apk3 ecdsa key description has no curve and point")
+            if point[:1] != b"":
+                raise Unsupported("compressed apk3 EC points: their key id is not pinned")
+            size = (ecdsa.curve(curve).p.bit_length() + 7) // 8
+            if len(point) != 1 + 2 * size:
+                raise MalformedInput(f"an uncompressed {curve} point is {1 + 2 * size} octets")
+            try:
+                return apk3.key_id_of_ec_point(point), (curve, point)
+            except SigwireError as exc:
+                raise MalformedInput(str(exc)) from exc
+    n, e = _rsa_numbers(key)
+    try:
+        return apk3.key_id_of_rsa(n, e), (n, e)
+    except SigwireError as exc:
+        raise MalformedInput(str(exc)) from exc
+
+
+def _apk3_verify_one(
+    material: tuple[int, int] | tuple[str, bytes],
+    signature: apk3.AdbSignature,
+    adb: bytes,
+    policy: Policy,
+) -> bool:
+    if signature.hash_alg not in apk3.DIGESTS:
+        raise Unsupported(
+            f"apk3 hash_alg {signature.hash_alg} is not SHA-256, SHA-512 or SHA-256-160"
+        )
+    message = signature.signed_message(adb)
+    first, second = material
+    if isinstance(first, int) and isinstance(second, int):
+        return rsa.verify_pkcs1v15(
+            first, second, message, signature.signature, "sha512", policy=policy
+        )
+    if not isinstance(first, str) or not isinstance(second, bytes):  # pragma: no cover
+        raise MalformedInput("the apk3 key material is neither (n, e) nor (curve, point)")
+    size = (len(second) - 1) // 2
+    try:
+        r, s = ecdsa.decode_der(first, signature.signature)
+    except MalformedInput:
+        return False  # decode_der: a verifier reads this as a bad signature
+    return ecdsa.verify(
+        first,
+        int.from_bytes(second[1 : 1 + size], "big"),
+        int.from_bytes(second[1 + size :], "big"),
+        hashlib.sha512(message).digest(),
+        r,
+        s,
+        hash_name="sha512",
+        policy=policy,
+    )
+
+
+def apk3_status(
+    adb_file: apk3.AdbFile,
+    trusted: Iterable[PublicKey | RsaKey],
+    *,
+    policy: Policy | None = None,
+) -> Apk3Status:
+    """apk v3's own rule (``adb_trust_verify_signature``): one good signature by a trusted key suffices.
+
+    A signature is tried against a trusted key only when its 16-byte id equals the key's (apk's
+    ``memcmp`` of ``id`` first), whose id is computed here from the key material and never taken from
+    the description. ``"no-trusted-key"`` when no signature names a trusted key, ``"invalid-signature"``
+    when one does and none verifies. A signature that needs an algorithm this package does not verify
+    (a ``hash_alg`` other than 3, 4 or 5) raises :class:`Unsupported` only when no other one verifies.
+    """
+    chosen = CONSUMERS["alpine-apk-v3"] if policy is None else policy
+    keys = [_apk3_key(key) for key in trusted]
+    matched = False
+    refusal: Unsupported | None = None
+    for signature in adb_file.signatures:
+        for key_id, material in keys:
+            if key_id != signature.key_id_bytes:
+                continue
+            matched = True
+            try:
+                if _apk3_verify_one(material, signature, adb_file.adb, chosen):
+                    return "trusted"
+            except Unsupported as exc:
+                refusal = refusal or exc
+    if refusal is not None:
+        raise refusal
+    return "invalid-signature" if matched else "no-trusted-key"
+
+
+def verify_apk3(
+    adb_file: apk3.AdbFile,
+    trusted: Iterable[PublicKey | RsaKey] | PublicKey,
+    *,
+    policy: Policy | None = None,
+) -> bool:
+    """apk v3 (ADB): ``True`` when a signature of ``adb_file`` by one of the ``trusted`` keys verifies.
+
+    The message is ``LE32(schema) || sign_ver || hash_alg || id || md`` and the signature is checked
+    over it with SHA-512 whatever ``hash_alg`` is (RSA PKCS #1 v1.5, or ECDSA with a DER signature);
+    see :mod:`sigwire.apk3`. ``False`` for a signature that does not verify and for no signature by
+    these keys (:func:`apk3_status` tells those apart). The default policy is ``alpine-apk-v3``.
+    ``adb_file`` is what :func:`sigwire.apk3.parse_adb` returned; its ADB block payload is the bytes
+    that were hashed.
+    """
+    keys = [trusted] if isinstance(trusted, PublicKey) else trusted
+    return apk3_status(adb_file, keys, policy=policy) == "trusted"
+
+
+def verify_freebsd_repo(
+    yaml: bytes,
+    signature: Signature,
+    pub: bytes,
+    trusted_fingerprints: Iterable[str],
+    revoked: Iterable[str] = (),
+    *,
+    policy: Policy | None = None,
+) -> bool:
+    """FreeBSD pkg, ``FINGERPRINTS`` mode: RSASSA-PKCS1-v1_5 SHA-256 over ``freebsd.signed_message(yaml)``.
+
+    ``yaml`` is the extracted ``packagesite.yaml``, ``signature`` the description
+    :func:`sigwire.freebsd.describe_repo` returned for it and ``pub`` the exact bytes of the ``.pub``
+    member beside it. The key is trusted by its fingerprint, as ``pkg_repo_check_fingerprint`` does:
+    the SHA-256 and the SHA-512 of ``pub`` are both looked up in ``trusted_fingerprints`` and in
+    ``revoked``. A revoked match raises :class:`PolicyRefusal` whatever else is true (pkg stops with
+    "At least one of the certificates has been revoked"); a key in neither set, or a signature
+    that names another key, is ``False``, as for a Nix key that is not in the list. Signers other
+    than ``rsa`` raise :class:`Unsupported`. The default policy is the ``freebsd-pkg`` profile.
+    """
+    if signature.scheme != freebsd.SCHEME:
+        raise MalformedInput(f"expected a freebsd signature, got a {signature.scheme} one")
+    signer = signature.fields.get("signer")
+    if signer != "rsa":
+        raise Unsupported(f"verification of pkg {signer!r} signatures is not implemented")
+    try:
+        sha256, sha512 = freebsd.fingerprints_of(pub)
+    except SigwireError as exc:
+        raise MalformedInput(f"the pkg public key is unusable: {exc}") from exc
+    prints = {sha256, sha512}
+    if prints & set(revoked):
+        raise PolicyRefusal("the repository key's fingerprint is revoked")
+    if not prints & set(trusted_fingerprints):
+        return False
+    if signature.key_id is not None and signature.key_id != sha256:
+        return False
+    try:
+        key = parse_pem(pub)
+    except SigwireError as exc:
+        raise MalformedInput(f"the pkg public key is unusable: {exc}") from exc
+    return rsa.verify_pkcs1v15(
+        key.n,
+        key.e,
+        freebsd.signed_message(yaml),
+        signature.signature,
+        "sha256",
+        policy=CONSUMERS["freebsd-pkg"] if policy is None else policy,
     )
 
 

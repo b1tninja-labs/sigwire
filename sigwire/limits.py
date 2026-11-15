@@ -38,3 +38,27 @@ MAX_DSSE_SIGNATURES = 16
 MAX_SIGSTORE_BUNDLE = 64 * 1024 * 1024
 #: certificates in one chain, log entries, RFC 3161 timestamps, or hashes in one inclusion proof
 MAX_SIGSTORE_ITEMS = 64
+
+# ---- apk v3 / ADB (sigwire.apk3) ----------------------------------------------------------------
+#: an ADB file as bytes, compressed or not; a package is mostly DATA blocks that are never inflated
+MAX_ADB_FILE = 256 * 1024 * 1024
+#: one inflated ADB block (apk-tools itself allows 2**28 - 1); the largest real index read is 6,756 bytes
+MAX_ADB_BLOCK = 64 * 1024 * 1024
+#: ADB and SIG blocks read before the first DATA block
+MAX_ADB_BLOCKS = 64
+#: one SIG block's signature, apk-tools ADB_MAX_SIGNATURE_LEN
+MAX_ADB_SIGNATURE = 2048
+
+# ---- FreeBSD pkg repository archives (sigwire/freebsd.py) ----
+#: one signature or public-key member of a repo archive, pkg_repo.c PKG_REPO_MAX_SIGNATURE_SIZE
+MAX_FREEBSD_ENTRY = 1024 * 1024
+#: ``.sig`` plus ``.pub`` members in one archive, pkg_repo.c PKG_REPO_MAX_SIGNATURE_ENTRIES (each file
+#: counts once, so eight is four signer pairs)
+MAX_FREEBSD_SIGNATURE_ENTRIES = 8
+#: a repo archive as bytes, and the tar it inflates to; pkg_repo.c PKG_REPO_MAX_TEMP_SIZE is 1 GiB
+MAX_FREEBSD_ARCHIVE = 1024 * 1024 * 1024
+MAX_FREEBSD_EXTRACTED = 1024 * 1024 * 1024
+#: memory the xz decoder may claim (xz -9 asks for 64 MiB)
+MAX_FREEBSD_XZ_MEMORY = 512 * 1024 * 1024
+#: tar headers walked before giving up (a real repo archive has three members)
+MAX_FREEBSD_TAR_MEMBERS = 256
