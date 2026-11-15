@@ -60,6 +60,16 @@
       "url": "https://raw.githubusercontent.com/sigstore/sigstore-conformance/006d1d9e395b3d8e840612eb846a54b33e36eac0/test/assets/bundle-verify/rekor2-timestamp-with-incorrect-time_fail/bundle.sigstore.json",
       "sha256": "05760ee7e01ac29033029cf68d4b390ddbce41766761baf25620b8230f10ab03",
       "size": 10580
+    },
+    "minisign-0.7-win32.zip": {
+      "url": "https://github.com/jedisct1/minisign/releases/download/0.7/minisign-win32.zip",
+      "sha256": "2a1cc74a608b24a3475b78b8943125e799c270cc8d0b940cceaec34e8f5e0e33",
+      "size": 132716
+    },
+    "minisign-0.7-osx.zip": {
+      "url": "https://github.com/jedisct1/minisign/releases/download/0.7/minisign-osx.zip",
+      "sha256": "2bfd3f895ce83858f10ad8ad5f1325e3c6b758f2ccecf1b19bc93f22934a4bb0",
+      "size": 125000
     }
   }
 }

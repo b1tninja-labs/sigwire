@@ -10,3 +10,5 @@ tests/fixtures/xbps/* binary
 tests/fixtures/ssh/* binary
 tests/fixtures/homebrew/* binary
 tests/fixtures/jws/* binary
+tests/fixtures/minisign/* binary
+tests/fixtures/dsse/* binary
