@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ._codec import b64url_decode, utf8
+from ._json import too_deep
 from .errors import LimitError, MalformedError, UnsupportedError
 from .limits import MAX_JSON_DEPTH, MAX_JWS, MAX_JWS_SIGNATURES
 from .model import PublicKey, Signature
@@ -56,6 +57,8 @@ def _loads(text: str | bytes, what: str) -> Any:
     except ValueError as exc:
         if isinstance(exc, MalformedError):
             raise
+        if too_deep(text):
+            raise LimitError(f"{what} nests deeper than {MAX_JSON_DEPTH}") from exc
         raise MalformedError(f"{what} is not JSON: {exc}") from exc
     _depth(value, 0, what)
     return value

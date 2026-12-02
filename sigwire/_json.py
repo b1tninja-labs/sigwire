@@ -33,6 +33,38 @@ def _depth(value: Any, depth: int, what: str) -> None:
             _depth(item, depth + 1, what)
 
 
+def too_deep(text: str | bytes) -> bool:
+    """Does the text open more than ``MAX_JSON_DEPTH`` arrays or objects at once, outside its strings?
+
+    Only used once ``json.loads`` has failed. CPython raised ``RecursionError`` for a deeply nested
+    document, and from 3.14.10 an unterminated one fails as "Expecting value" instead, so the depth is
+    measured here and the answer is the same on every release: deep nesting is a ``LimitError``, whatever
+    else is wrong with the document.
+    """
+    if isinstance(text, bytes):
+        text = text.decode("utf-8", "replace")
+    depth = 0
+    in_string = False
+    escaped = False
+    for char in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in "[{":
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                return True
+        elif char in "]}":
+            depth -= 1
+    return False
+
+
 def loads(text: str | bytes, what: str) -> Any:
     """Parse JSON text, refusing duplicate members and nesting deeper than ``MAX_JSON_DEPTH``."""
     if isinstance(text, bytes):
@@ -47,6 +79,8 @@ def loads(text: str | bytes, what: str) -> Any:
     except ValueError as exc:
         if isinstance(exc, MalformedError):
             raise
+        if too_deep(text):
+            raise LimitError(f"{what} nests deeper than {MAX_JSON_DEPTH}") from exc
         raise MalformedError(f"{what} is not JSON: {exc}") from exc
     _depth(value, 0, what)
     return value
