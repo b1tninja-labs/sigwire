@@ -354,9 +354,17 @@ CONSUMERS: Mapping[str, Policy] = MappingProxyType(
         ),
         "dnssec": _only(
             "dnssec",
-            "read 2026-11-14: RFC 9904 (current; obsoletes RFC 8624) section 3 Table 2, 'Implement "
-            "for DNSSEC Validation' column, whose values are the initial ones: section 1 and "
-            "section 2 make the IANA registry the canonical source, which was not read; RFC 5702 "
+            "read 2026-11-14 and 2026-12-02: the IANA registry 'DNS Security Algorithm Numbers' "
+            "(https://www.iana.org/assignments/dns-sec-alg-numbers/dns-sec-alg-numbers.xml, last "
+            "updated 2026-08-10, read 2026-12-02, read label P), the canonical source under "
+            "RFC 9904 (current; obsoletes RFC 8624) sections 1 and 2, 'Implement for DNSSEC "
+            "Validation' and 'Use for DNSSEC Validation' columns: algorithms 5, 7, 8, 10, 13, 14, "
+            "15 and 16 are accepted, 1, 3, 6 and 12 are MUST NOT, 17, 18, 23, 253 and 254 are MAY "
+            "and are not accepted here; RFC 9904 section 3 Table 2 holds the initial values, "
+            "which the registry now differs from at 12 (MAY there, MUST NOT now) and 18 (new); "
+            "RFC 8080 sections 3 and 4 (Ed25519 key 32 octets, signature 64; Ed448 key 57, "
+            "signature 114; no key-size rule beyond the fixed sizes; verified erratum 4935 "
+            "concerns the section 6 examples only); RFC 5702 "
             "section 2.1 and 2.2 (RSA/SHA-256 512 to 4096 bits, RSA/SHA-512 1024 to 4096; "
             "verified erratum 7090 concerns section 8.2 only), RFC 3110 section 3 (RSA/SHA-1 512 "
             "to 4096; verified errata 2811 and 4502 concern signature padding and a Fermat "

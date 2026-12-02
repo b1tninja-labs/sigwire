@@ -85,6 +85,31 @@
       "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/975de31eb83d87039ec88934fdc47d8c312b892d/gen-val/json-files/ML-DSA-sigVer-FIPS204/internalProjection.json",
       "sha256": "47cdd6314c7f746d02421ffcba89d4dbc7bb875ac49e07a029fdfc26fba55437",
       "size": 4533178
+    },
+    "sigstore-go-example-bundle-publish.json": {
+      "url": "https://raw.githubusercontent.com/sigstore/sigstore-go/459eb7250577d2fecaedae9834f76acf31d673b6/examples/bundle-publish.json",
+      "sha256": "19032d99f6d9aaa5030d51635c3212d43e7985cf424c1601272844e545b29858",
+      "size": 2452
+    },
+    "sigstore-go-public-key-validity.sigstore.json": {
+      "url": "https://raw.githubusercontent.com/sigstore/sigstore-go/459eb7250577d2fecaedae9834f76acf31d673b6/pkg/testing/data/bundles/public-key-validity.sigstore.json",
+      "sha256": "572879eafedce8f93003c725452d335006d5565e0aaaaded82a157c2a5c355fa",
+      "size": 1386
+    },
+    "conformance-managed-key-happy-path.sigstore.json": {
+      "url": "https://raw.githubusercontent.com/sigstore/sigstore-conformance/006d1d9e395b3d8e840612eb846a54b33e36eac0/test/assets/bundle-verify/managed-key-happy-path/bundle.sigstore.json",
+      "sha256": "3a7cbc7ce43ebe9af2fc6ad86e6ac28ff3f11e2fa51e971af88efbcc9ea4457d",
+      "size": 3881
+    },
+    "npm-semver-7.6.3-attestations.json": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/semver@7.6.3",
+      "sha256": "8a361783fcb08e6047da14a5856ea51a692119f18a54a88c89d0c03870bb6d9c",
+      "size": 14323
+    },
+    "npm-tuf-js-2.2.1-attestations.json": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/tuf-js@2.2.1",
+      "sha256": "938018508bc067fccead037491ac09bb8dd5af076e9c9a75c1f1c8ee4520a317",
+      "size": 14528
     }
   }
 }

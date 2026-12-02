@@ -14,6 +14,7 @@ import contextlib
 import hashlib
 import random
 import struct
+import sys
 import time
 import zlib
 
@@ -210,7 +211,13 @@ def _hostile() -> list[tuple[str, bytes, type[SigwireError]]]:
             b"ADBd" + zlib.compress(b"XXXXindx", wbits=-15),
             MalformedError,
         ),
-        ("zstd", b"ADBc\x02\x03" + b"\x28\xb5\x2f\xfd", UnsupportedError),
+        # zstd is read on Python 3.14 and later (compression.zstd): a bare frame magic ends there,
+        # and before 3.14 the wrapper is refused as unsupported
+        (
+            "zstd",
+            b"ADBc\x02\x03" + b"\x28\xb5\x2f\xfd",
+            UnsupportedError if sys.version_info < (3, 14) else TruncatedError,
+        ),
         ("unknown compression", b"ADBc\x09\x00" + stream, MalformedError),
         ("truncated spec", b"ADBc\x01", TruncatedError),
         ("header only", b"ADB.indx", TruncatedError),

@@ -9,8 +9,12 @@ Sources: apk-tools ``doc/apk-v3.5.scd`` (BLOCKS), ``src/adb.h`` (``adb_block``, 
 
 **Wrapper.** A file starts with ``ADB.`` (uncompressed), ``ADBd`` (raw deflate of everything after
 those four bytes: the inflated stream begins again with ``ADB.``) or ``ADBc`` (two bytes
-``alg, level``, then ``alg`` 0 none, 1 deflate or 2 zstd). Zstandard is not in the standard library
-of Python 3.12 or 3.13, so ``ADBc`` with zstd is an :class:`UnsupportedError`.
+``alg, level``, then ``alg`` 0 none, 1 deflate or 2 zstd; ``ADB_COMP_*`` of adb.h). Zstandard is
+``compression.zstd`` (PEP 784), new in Python 3.14 and imported only when an ``ADBc`` zstd file is
+read: on Python 3.12 and 3.13 that file is an :class:`UnsupportedError` naming 3.14. The zstd stream is
+read as strictly as the deflate one: it is decoded only as far as the blocks need (``max_length``), must
+be one complete frame that ends where the blocks end, and may ask for a window of at most
+``MAX_ADB_ZSTD_WINDOW_LOG``. The ``level`` byte is not checked, as in ``adb_decompress``.
 
 **Stream.** ``ADB.`` then ``schema`` (a little-endian u32, in practice four ASCII letters such as
 ``indx``), then blocks. A block begins with a u32 tag whose top two bits are the type (0 ADB, 1 SIG,
@@ -45,9 +49,10 @@ Nothing here says a signature is valid. Verification is :func:`sigwire.verify.fo
 from __future__ import annotations
 
 import hashlib
+import importlib
 import zlib
 from dataclasses import dataclass
-from typing import Final
+from typing import Any, Final
 
 from ._codec import b64decode, check_size
 from .ec_spki import parse_spki_der as parse_ec_spki_der
@@ -57,6 +62,7 @@ from .limits import (
     MAX_ADB_BLOCKS,
     MAX_ADB_FILE,
     MAX_ADB_SIGNATURE,
+    MAX_ADB_ZSTD_WINDOW_LOG,
     MAX_RSA_BITS,
     MAX_TEXT,
 )
@@ -74,6 +80,18 @@ ADB_HEADER = 16
 DIGESTS: Final = {3: ("sha256", 32), 4: ("sha512", 64), 5: ("sha256", 20)}
 HASH_NAMES: Final = {3: "sha256", 4: "sha512", 5: "sha256-160"}
 _CHUNK = 64 * 1024
+#: ``alg`` of an ``ADBc`` spec, ``ADB_COMP_*`` of adb.h
+_ALG_NONE, _ALG_DEFLATE, _ALG_ZSTD = 0, 1, 2
+
+
+def _zstd_module() -> Any:
+    """``compression.zstd`` (PEP 784, Python 3.14), or an :class:`UnsupportedError` before it."""
+    try:
+        return importlib.import_module("compression.zstd")
+    except ImportError:
+        raise UnsupportedError(
+            "ADBc zstd needs Python 3.14 or later: compression.zstd is not in this interpreter"
+        ) from None
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,7 +154,7 @@ class SkippedSignature:
 
 @dataclass(frozen=True, slots=True)
 class AdbFile:
-    #: ``none`` or ``deflate``; zstd is refused
+    #: ``none``, ``deflate`` or ``zstd`` (zstd only on Python 3.14 and later)
     compression: str
     #: the ``level`` byte of an ``ADBc`` wrapper
     compression_level: int | None
@@ -177,19 +195,48 @@ def signed_message(schema: int, header: bytes, adb: bytes) -> bytes:
 class _Stream:
     """The inflated stream, produced only as far as the reader asks for it."""
 
-    def __init__(self, data: bytes, deflate: bool) -> None:
+    def __init__(self, data: bytes, codec: str) -> None:
         self._src = data
         self._pos = 0
         self._buf = bytearray()
         self._out = 0
-        self._zlib = zlib.decompressobj(-15) if deflate else None
+        self._zlib = zlib.decompressobj(-15) if codec == "deflate" else None
+        self._zstd: Any = None
+        self._zstd_error: type[Exception] = Exception
+        if codec == "zstd":
+            module = _zstd_module()
+            self._zstd_error = module.ZstdError
+            self._zstd = module.ZstdDecompressor(
+                options={module.DecompressionParameter.window_log_max: MAX_ADB_ZSTD_WINDOW_LOG}
+            )
 
     @property
     def offset(self) -> int:
         """Offset in the inflated stream of the next unread byte."""
         return self._out - len(self._buf)
 
+    def _fill_zstd(self, n: int) -> None:
+        d = self._zstd
+        while len(self._buf) < n and not d.eof:
+            feed = b""
+            if d.needs_input:
+                feed = self._src[self._pos : self._pos + _CHUNK]
+                self._pos += len(feed)
+                if not feed:
+                    raise TruncatedError("the zstd frame ends before the blocks do")
+            try:
+                out = d.decompress(feed, n - len(self._buf))
+            except self._zstd_error as exc:
+                raise MalformedError(f"zstd stream: {exc}") from exc
+            if not out and not feed and not d.eof:
+                raise MalformedError("the zstd decoder made no progress")
+            self._buf += out
+            self._out += len(out)
+
     def _fill(self, n: int) -> None:
+        if self._zstd is not None:
+            self._fill_zstd(n)
+            return
         z = self._zlib
         if z is None:
             if len(self._buf) < n:
@@ -225,33 +272,38 @@ class _Stream:
         return not self._buf
 
     def finish(self) -> None:
-        """At a clean end, nothing may follow a deflate stream."""
+        """At a clean end, nothing may follow a deflate stream or a zstd frame."""
         z = self._zlib
         if z is not None and (z.unused_data or self._pos < len(self._src)):
             raise MalformedError("data after the end of the deflate stream")
+        d = self._zstd
+        if d is not None and (d.unused_data or self._pos < len(self._src)):
+            raise MalformedError("data after the end of the zstd frame")
 
 
-def _wrapper(data: bytes) -> tuple[str, int | None, bytes, bool]:
-    """Return ``(compression, level, rest, deflate?)`` where ``rest`` begins the inflated stream."""
+def _wrapper(data: bytes) -> tuple[str, int | None, bytes]:
+    """Return ``(compression, level, rest)``: ``rest`` is the stream the codec named by ``compression``
+    decodes (``none``: the stream itself, which begins ``ADB.``)."""
     if len(data) < 4:
         raise TruncatedError("an ADB file starts with four magic bytes")
     if data[:3] != b"ADB":
         raise MalformedError("not an apk v3 file: the magic is not ADB")
     kind = data[3:4]
     if kind == b".":
-        return "none", None, data, False
+        return "none", None, data
     if kind == b"d":
-        return "deflate", None, data[4:], True
+        return "deflate", None, data[4:]
     if kind == b"c":
         if len(data) < 6:
             raise TruncatedError("ADBc is followed by a two-byte compression spec")
         alg, level = data[4], data[5]
-        if alg == 0:
-            return "none", level, data[6:], False
-        if alg == 1:
-            return "deflate", level, data[6:], True
-        if alg == 2:
-            raise UnsupportedError("ADBc zstd: zstd is not in the standard library before 3.14")
+        if alg == _ALG_NONE:
+            return "none", level, data[6:]
+        if alg == _ALG_DEFLATE:
+            return "deflate", level, data[6:]
+        if alg == _ALG_ZSTD:
+            _zstd_module()
+            return "zstd", level, data[6:]
         raise MalformedError(f"ADBc names compression algorithm {alg}, which apk does not have")
     raise MalformedError("the fourth magic byte is not '.', 'd' or 'c'")
 
@@ -338,8 +390,8 @@ def parse_adb(
     :class:`SigwireError` for anything else.
     """
     check_size(data, max_size, "apk v3 file")
-    compression, level, rest, deflate = _wrapper(bytes(data))
-    stream = _Stream(rest, deflate)
+    compression, level, rest = _wrapper(bytes(data))
+    stream = _Stream(rest, compression)
     header = stream.read(8, "file header")
     if header[:4] != MAGIC:
         raise MalformedError("the inflated stream does not begin with ADB.")

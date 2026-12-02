@@ -1,0 +1,10 @@
+{
+ "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJuYW1lIjoic2lnd2lyZS1leGFtcGxlIiwiZGlnZXN0Ijp7InNoYTI1NiI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifX1dLCJwcmVkaWNhdGVUeXBlIjoiaHR0cHM6Ly9leGFtcGxlLmludmFsaWQvcHJlZGljYXRlL3YxIiwicHJlZGljYXRlIjp7fX0=",
+ "payloadType": "application/vnd.in-toto+json",
+ "signatures": [
+  {
+   "keyid": "a7f73b42c7b2a4d797cbf8ef52175ca03e9e00728d42a27e0ae602f4c7259e8a",
+   "sig": "FOKNjpkUGi80SJ0VBYdxxHwxOozvRyzRn7O5UUJVXEcU9aN7dPzqi0C/gcQ5TDCTeKvO3lbtvIxh6LDqb1Zyu6ZGkwfa7TsUi+Q3L5j50VHz7IngdkEkPuMZ9Xo3P3RgSqBra0ixbXuGAHX4L5fDiJsqytDtYGX1LGZHEJCpsLUbXSnKjXrs989C2oWA/P2YPR70VHRzVcCCZDBOLlylXComhMpySA7JH4e9z+iYgb7pPigmkucMAiJKeN78fDepRqKFfRr9wgK3HCos0s3JkU/vtW8c/oiNZM2MGIYRAuZKQ1BVkhZls2YOabjZGHU6t/quhl/SLU3aN/C4cOtEtA=="
+  }
+ ]
+}

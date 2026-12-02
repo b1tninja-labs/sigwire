@@ -6,7 +6,7 @@ from __future__ import annotations
 import pytest
 
 from sigwire.verify import CONSUMERS, PolicyRefusal
-from sigwire.verify.policy import DSA, ECDSA, ED448, ED25519, RSA_PKCS1V15, RSA_PSS
+from sigwire.verify.policy import DSA, ECDSA, ED448, ED25519, ML_DSA_44, RSA_PKCS1V15, RSA_PSS
 
 DNSSEC = CONSUMERS["dnssec"]
 
@@ -81,3 +81,92 @@ def test_dsa_is_refused_for_validation() -> None:
     # RFC 9904 Table 2: DSA (3) and DSA-NSEC3-SHA1 (6) are MUST NOT in both validation columns.
     with pytest.raises(PolicyRefusal, match="MUST NOT"):
         DNSSEC.require(DSA)
+
+
+# IANA "DNS Security Algorithm Numbers" registry, last updated 2026-08-10, read 2026-12-02 from
+# https://www.iana.org/assignments/dns-sec-alg-numbers/dns-sec-alg-numbers.xml: number,
+# mnemonic, "Use for DNSSEC Validation", "Implement for DNSSEC Validation".
+REGISTRY_2026_08_10 = (
+    (1, "RSAMD5", "MUST NOT", "MUST NOT"),
+    (3, "DSA", "MUST NOT", "MUST NOT"),
+    (5, "RSASHA1", "RECOMMENDED", "MUST"),
+    (6, "DSA-NSEC3-SHA1", "MUST NOT", "MUST NOT"),
+    (7, "RSASHA1-NSEC3-SHA1", "RECOMMENDED", "MUST"),
+    (8, "RSASHA256", "RECOMMENDED", "MUST"),
+    (10, "RSASHA512", "RECOMMENDED", "MUST"),
+    (12, "ECC-GOST", "MUST NOT", "MUST NOT"),
+    (13, "ECDSAP256SHA256", "RECOMMENDED", "MUST"),
+    (14, "ECDSAP384SHA384", "RECOMMENDED", "RECOMMENDED"),
+    (15, "ED25519", "RECOMMENDED", "RECOMMENDED"),
+    (16, "ED448", "RECOMMENDED", "RECOMMENDED"),
+    (17, "SM2SM3", "MAY", "MAY"),
+    (18, "MLDSA44", "MAY", "MAY"),
+    (23, "ECC-GOST12", "MAY", "MAY"),
+    (253, "PRIVATEDNS", "MAY", "MAY"),
+    (254, "PRIVATEOID", "MAY", "MAY"),
+)
+
+
+def _accepted(number: int) -> bool | None:
+    """Whether the profile accepts the algorithm number; None when sigwire has no such algorithm."""
+
+    def ok(
+        algorithm: str,
+        *,
+        bits: int | None = None,
+        hash_name: str | None = None,
+        curve: str | None = None,
+    ) -> bool:
+        try:
+            DNSSEC.require(algorithm, bits=bits, hash_name=hash_name, curve=curve)
+        except PolicyRefusal:
+            return False
+        return True
+
+    if number in (5, 7):
+        return ok(RSA_PKCS1V15, bits=2048, hash_name="sha1")
+    if number == 8:
+        return ok(RSA_PKCS1V15, bits=2048, hash_name="sha256")
+    if number == 10:
+        return ok(RSA_PKCS1V15, bits=2048, hash_name="sha512")
+    if number == 13:
+        return ok(ECDSA, curve="P-256", hash_name="sha256")
+    if number == 14:
+        return ok(ECDSA, curve="P-384", hash_name="sha384")
+    if number == 15:
+        return ok(ED25519)
+    if number == 16:
+        return ok(ED448)
+    if number in (3, 6):
+        return ok(DSA)
+    if number == 18:
+        return ok(ML_DSA_44)
+    return None  # RSAMD5, DH, the GOST and SM2 algorithms, private algorithms: not in sigwire
+
+
+def test_the_profile_agrees_with_the_iana_registry_snapshot() -> None:
+    seen = set()
+    for number, _mnemonic, use, implement in REGISTRY_2026_08_10:
+        accepted = _accepted(number)
+        if accepted is None:
+            continue
+        seen.add(number)
+        if "MUST NOT" in (use, implement):
+            assert accepted is False, number
+        elif use in ("MUST", "RECOMMENDED") or implement in ("MUST", "RECOMMENDED"):
+            assert accepted is True, number
+        else:  # MAY: optional, and this profile does not take it
+            assert accepted is False, number
+    # every algorithm the profile can name was compared; 3 and 6 are the registry's MUST NOT
+    assert seen == {3, 5, 6, 7, 8, 10, 13, 14, 15, 16, 18}
+    # RFC 9904 Table 2 gave ECC-GOST (12) MAY; the registry now says MUST NOT. sigwire has no GOST.
+    assert (12, "ECC-GOST", "MUST NOT", "MUST NOT") in REGISTRY_2026_08_10
+
+
+def test_the_profile_source_names_the_registry_and_rfc_8080() -> None:
+    assert "dns-sec-alg-numbers" in DNSSEC.source
+    assert "iana.org/assignments/dns-sec-alg-numbers" in DNSSEC.source
+    assert "2026-08-10" in DNSSEC.source  # the registry's last-updated date
+    assert "2026-12-02" in DNSSEC.source  # the read date
+    assert "RFC 8080" in DNSSEC.source
+    assert "4935" in DNSSEC.source

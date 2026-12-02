@@ -93,6 +93,7 @@ __all__ = [
     "parse_signature_member",
     "read_packagesite_members",
     "signed_message",
+    "strip_head",
 ]
 
 SCHEME = "freebsd"
@@ -173,12 +174,31 @@ def parse_fingerprint_file(text: str | bytes, *, max_size: int = MAX_TEXT) -> Fi
     return Fingerprint(function=function, value=value)
 
 
+def strip_head(member: bytes) -> bytes:
+    """A ``.pub`` member without its ``$PKGSIGN:<type>$`` header, if it has one.
+
+    ``pkg_repo_meta_extract_signature_fingerprints`` removes the header from every ``.sig`` *and*
+    ``.pub`` entry alike, so the key ``pkg`` hashes and parses never carries it. pkg.freebsd.org's
+    FreeBSD:15 ``base_release_*`` archives write ``$PKGSIGN:rsa$`` in front of the PEM. A header
+    without its closing ``$`` is left alone, as pkg leaves it.
+    """
+    if member.startswith(_HEAD):
+        end = member.find(b"$", len(_HEAD))
+        if end != -1:
+            return bytes(member[end + 1 :])
+    return bytes(member)
+
+
 def fingerprint_of(pub: bytes, function: str = "sha256") -> str:
-    """Lowercase hex digest of the exact bytes of a ``.pub`` member, as ``pkg`` computes it."""
+    """Lowercase hex digest of a ``.pub`` member's key bytes, as ``pkg`` computes it.
+
+    The member is the PEM text with its final newline; a leading ``$PKGSIGN:<type>$`` header is not
+    part of the key (:func:`strip_head`).
+    """
     if function.lower() not in _HASHES:
         raise UnsupportedError(f"unsupported hashing function {function!r}")
     check_size(pub, MAX_FREEBSD_ENTRY, "public key")
-    return hashlib.new(function.lower(), pub).hexdigest()
+    return hashlib.new(function.lower(), strip_head(pub)).hexdigest()
 
 
 def fingerprints_of(pub: bytes) -> tuple[str, str]:
@@ -232,7 +252,7 @@ def parse_public_key(pub: bytes) -> PublicKey:
 
     ``key_id`` and ``fingerprint`` are the SHA-256 fingerprint; ``fields["sha512"]`` is the other.
     """
-    key = parse_pem(pub, max_size=MAX_FREEBSD_ENTRY)
+    key = parse_pem(strip_head(pub), max_size=MAX_FREEBSD_ENTRY)
     sha256, sha512 = fingerprints_of(pub)
     return PublicKey(
         scheme=SCHEME,
@@ -287,7 +307,7 @@ def _signature(data: bytes, name: str, pub: bytes | None, mode: Mode) -> Signatu
     key_id = None
     if pub is not None:
         key_id, fields["sha512"] = fingerprints_of(pub)
-        fields["public_key"] = bytes(pub)
+        fields["public_key"] = strip_head(pub)
     rsa = signer == "rsa"
     return Signature(
         scheme=SCHEME,

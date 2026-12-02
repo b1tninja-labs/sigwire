@@ -31,7 +31,6 @@ corpus; see docs/rfc-map.md).
 
 from __future__ import annotations
 
-from cryptography.hazmat.primitives.asymmetric.dsa import DSAParameterNumbers, DSAPublicNumbers
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
 from . import _backend, hashes
@@ -119,6 +118,18 @@ def verify(
         raise Unsupported(f"no hash produces a {len(digest)}-byte digest; name it with hash_name")
     if not (0 < r < q and 0 < s < q):  # step 1
         return False
+    try:
+        # Imported here and not at the top: cryptography 51 deprecates DSA ("support will be removed in a
+        # future release") and warns when the module is imported, which would make every
+        # `import sigwire.verify` warn for callers that never verify a DSA signature.
+        from cryptography.hazmat.primitives.asymmetric.dsa import (
+            DSAParameterNumbers,
+            DSAPublicNumbers,
+        )
+    except ImportError as exc:
+        raise Unsupported(
+            f"the installed cryptography no longer offers DSA, which it has deprecated: {exc}"
+        ) from exc
     try:
         key = DSAPublicNumbers(y, DSAParameterNumbers(p, q, g)).public_key()
     except ValueError as exc:

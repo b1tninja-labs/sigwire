@@ -48,6 +48,9 @@ MAX_ADB_BLOCK = 64 * 1024 * 1024
 MAX_ADB_BLOCKS = 64
 #: one SIG block's signature, apk-tools ADB_MAX_SIGNATURE_LEN
 MAX_ADB_SIGNATURE = 2048
+#: the largest zstd window (log2 bytes) an ADBc stream may ask the decoder to allocate: 32 MiB, under
+#: libzstd's own default of 2**27; apk-tools' levels 0-22 use at most 2**27 and its default 9 uses 2**21
+MAX_ADB_ZSTD_WINDOW_LOG = 25
 
 # ---- FreeBSD pkg repository archives (sigwire/freebsd.py) ----
 #: one signature or public-key member of a repo archive, pkg_repo.c PKG_REPO_MAX_SIGNATURE_SIZE
