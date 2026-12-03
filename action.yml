@@ -1,0 +1,7 @@
+name: Install sigwire
+description: Installs sigwire from the checked-out action directory, for other private repositories of the organization.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python -m pip install --no-deps "$GITHUB_ACTION_PATH"
